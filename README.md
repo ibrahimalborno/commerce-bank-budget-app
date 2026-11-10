@@ -100,7 +100,7 @@ because it needed its own service on the Java side.
 ## Repository Structure
 
 ```text
-commerce-bank-app/
+commerce-bank-budget-app/
 ├── src/          (React frontend: pages, components, API layer)
 ├── backends/
 │   ├── Node.js backend/   (Node backend: db, routes)
