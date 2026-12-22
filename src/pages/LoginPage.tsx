@@ -2,6 +2,7 @@ import { isAxiosError } from "axios";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AxiosAPI from "../AxiosAPI";
+import AuthShell from "../components/AuthShell";
 import { saveSession } from "../lib/session";
 
 export default function LoginPage() {
@@ -22,7 +23,7 @@ export default function LoginPage() {
         password,
       });
       saveSession(data.token, remember);
-      navigate("/dashboard");
+      navigate("/overview");
     } catch (err) {
       setError(
         isAxiosError(err) && err.response?.status === 401
@@ -34,67 +35,60 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-mint grid flex-1 place-items-center px-5 py-14">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-9">
-        <h1 className="text-3xl">Log in</h1>
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div>
-            <label htmlFor="email" className="field-label">
-              Email address
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              className="field"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div>
-            <label htmlFor="password" className="field-label">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className="field"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <label className="flex min-h-11 items-center gap-3">
-            <input
-              type="checkbox"
-              className="check"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-            />
-            Remember me
+    <AuthShell title="Welcome back.">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label htmlFor="email" className="field-label">
+            Email address
           </label>
-          {error && (
-            <p role="alert" className="text-bad font-semibold">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            className="btn btn-ink w-full"
-            disabled={loading}
-          >
-            {loading ? "Logging in…" : "Log in"}
-          </button>
-        </form>
-        <p className="mt-6 text-center">
-          New here?{" "}
-          <Link to="/signup" className="text-link">
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </div>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="field"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="password" className="field-label">
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            className="field"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            className="accent-signal-deep size-5"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          Remember me
+        </label>
+        {error && (
+          <p role="alert" className="font-bold text-[#b3331a]">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn-ink w-full" disabled={loading}>
+          {loading ? "Logging in…" : "Log in"}
+        </button>
+      </form>
+      <p className="mt-6">
+        New here?{" "}
+        <Link to="/signup" className="text-link">
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

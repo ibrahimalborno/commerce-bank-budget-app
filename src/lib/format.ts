@@ -20,3 +20,13 @@ export function shortDate(isoDate: string): string {
     day: "numeric",
   });
 }
+
+/** Formats YYYY-MM-DD as a weekday and date. */
+export function longDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+}

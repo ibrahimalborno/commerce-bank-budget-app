@@ -1,27 +1,33 @@
 import {
+  LuBox,
   LuChartColumn,
-  LuGauge,
   LuLogOut,
   LuMessageCircle,
   LuReceipt,
-  LuSettings,
 } from "react-icons/lu";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { appName } from "../brand";
+import Logo from "../components/Logo";
 import ScrollToTop from "../components/ScrollToTop";
 import { getUser, signOut } from "../lib/session";
 
 const links = [
-  { to: "/dashboard", label: "Dashboard", Icon: LuGauge },
-  { to: "/expensetable", label: "Expenses", Icon: LuReceipt },
-  { to: "/spending-breakdown", label: "Reports", Icon: LuChartColumn },
-  { to: "/ai-teacher", label: "AI Teacher", Icon: LuMessageCircle },
-  { to: "/settings", label: "Settings", Icon: LuSettings },
+  { to: "/overview", label: "Overview", Icon: LuBox },
+  { to: "/spending", label: "Spending", Icon: LuReceipt },
+  { to: "/trends", label: "Trends", Icon: LuChartColumn },
+  { to: "/coach", label: "Coach", Icon: LuMessageCircle },
 ];
 
 export default function AppLayout() {
   const navigate = useNavigate();
   const user = getUser();
   const name = user?.full_name || user?.username || "Guest";
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   const handleSignOut = () => {
     signOut();
@@ -29,86 +35,55 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="bg-ground min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="flex min-h-dvh flex-col">
       <ScrollToTop />
-
-      <aside className="border-line sticky top-0 hidden h-dvh flex-col border-r bg-white p-4 lg:flex">
-        <Link to="/dashboard" className="mb-8 px-2 pt-2">
-          <img
-            src="/MintConditionLogo.png"
-            alt="Mint Condition dashboard"
-            className="h-16 w-auto"
-          />
+      <header className="wrap flex h-20 items-center justify-between gap-4">
+        <Link
+          to="/overview"
+          aria-label={`${appName} overview`}
+          className="md:flex-1"
+        >
+          <Logo />
         </Link>
-        <nav aria-label="App" className="space-y-1">
+        {/* A floating pill: at the top on wide screens, at the bottom on phones. */}
+        <nav
+          aria-label="App"
+          className="border-ink-line bg-ink fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 grid grid-cols-4 gap-1 rounded-full border p-1.5 md:static md:flex"
+        >
           {links.map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 rounded-lg px-3 font-semibold ${isActive ? "bg-mint" : "hover:bg-ground"}`
-              }
+              className="hover:bg-ink-2 aria-[current=page]:bg-signal aria-[current=page]:text-ink flex min-h-12 flex-col items-center justify-center rounded-full text-xs font-bold md:min-h-11 md:px-5 md:text-base"
             >
-              <Icon size={20} aria-hidden />
+              <Icon size={20} aria-hidden className="md:hidden" />
               {label}
             </NavLink>
           ))}
         </nav>
-        <div className="border-line mt-auto border-t pt-4">
-          <p className="truncate px-3 font-semibold">{name}</p>
-          {user?.email && (
-            <p className="text-body truncate px-3 text-sm">{user.email}</p>
-          )}
+        <div className="flex items-center justify-end gap-1 md:flex-1">
+          <NavLink
+            to="/settings"
+            aria-label={`Settings for ${name}`}
+            title="Settings"
+            className="bg-ink-2 border-ink-line aria-[current=page]:bg-signal aria-[current=page]:text-ink grid size-11 place-items-center rounded-full border font-bold hover:border-white"
+          >
+            {initials}
+          </NavLink>
           <button
             type="button"
             onClick={handleSignOut}
-            className="hover:bg-ground mt-2 flex min-h-11 w-full items-center gap-3 rounded-lg px-3 font-semibold"
+            aria-label="Sign out"
+            title="Sign out"
+            className="hover:bg-ink-2 grid size-11 place-items-center rounded-full"
           >
             <LuLogOut size={20} aria-hidden />
-            Sign out
           </button>
         </div>
-      </aside>
-
-      <header className="border-line flex h-16 items-center justify-between border-b bg-white px-5 lg:hidden">
-        <Link to="/dashboard">
-          <img
-            src="/MintConditionLogo.png"
-            alt="Mint Condition dashboard"
-            className="h-11 w-auto"
-          />
-        </Link>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="flex min-h-11 items-center gap-2 font-semibold"
-        >
-          <LuLogOut size={20} aria-hidden />
-          Sign out
-        </button>
       </header>
-
-      <main className="mx-auto w-full max-w-6xl px-5 pt-7 pb-28 sm:px-8 lg:py-10">
+      <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
-
-      <nav
-        aria-label="App"
-        className="border-line fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        {links.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold"
-          >
-            <span className="group-aria-[current=page]:bg-mint rounded-full px-3.5 py-1">
-              <Icon size={20} aria-hidden />
-            </span>
-            {label}
-          </NavLink>
-        ))}
-      </nav>
     </div>
   );
 }

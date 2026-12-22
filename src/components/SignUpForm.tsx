@@ -30,6 +30,7 @@ export default function SignUpForm() {
   const location = useLocation();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: "",
     email: (location.state?.email as string) ?? "",
@@ -52,6 +53,10 @@ export default function SignUpForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
     setError("");
     setLoading(true);
     try {
@@ -60,7 +65,7 @@ export default function SignUpForm() {
         formData,
       );
       saveSession(data.token, true);
-      navigate("/dashboard");
+      navigate("/overview");
     } catch (err) {
       console.error("Registration failed:", err);
       setError(
@@ -77,122 +82,132 @@ export default function SignUpForm() {
   });
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-8 rounded-2xl bg-white p-6 sm:p-9"
-    >
-      <fieldset className="grid gap-5 sm:grid-cols-2">
-        <legend className="mb-4 text-xl font-bold">About you</legend>
-        <Field
-          {...bind("name")}
-          label="Full name"
-          autoComplete="name"
-          required
-          className="sm:col-span-2"
-        />
-        <Field
-          {...bind("email")}
-          label="Email address"
-          type="email"
-          autoComplete="email"
-          required
-          className="sm:col-span-2"
-        />
-        <Field
-          {...bind("password")}
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          required
-        />
-        <Field
-          {...bind("phone")}
-          label="Phone number"
-          type="tel"
-          autoComplete="tel"
-          required
-        />
-      </fieldset>
-
-      <fieldset className="grid gap-5 sm:grid-cols-6">
-        <legend className="mb-4 text-xl font-bold">Address</legend>
-        <Field
-          {...bind("address1")}
-          label="Address line 1"
-          autoComplete="address-line1"
-          required
-          className="sm:col-span-6"
-        />
-        <Field
-          {...bind("address2")}
-          label="Address line 2 (optional)"
-          autoComplete="address-line2"
-          className="sm:col-span-6"
-        />
-        <Field
-          {...bind("city")}
-          label="City"
-          autoComplete="address-level2"
-          required
-          className="sm:col-span-2"
-        />
-        <div className="sm:col-span-2">
-          <label htmlFor="state" className="field-label">
-            State
-          </label>
-          <select
-            id="state"
-            {...bind("state")}
-            autoComplete="address-level1"
+    <form onSubmit={handleSubmit}>
+      <p aria-live="polite" className="text-stone mb-5 font-bold">
+        Step {step} of 2: {step === 1 ? "you" : "your address"}
+      </p>
+      {step === 1 ? (
+        <div key="you" className="space-y-5">
+          <Field
+            {...bind("name")}
+            label="Full name"
+            autoComplete="name"
             required
-            className="field"
-          >
-            <option value="">Choose</option>
-            {states.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Field
-          {...bind("zip")}
-          label="ZIP code"
-          autoComplete="postal-code"
-          inputMode="numeric"
-          required
-          className="sm:col-span-2"
-        />
-      </fieldset>
-
-      <div className="space-y-5">
-        <label className="flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            required
-            className="check"
-            checked={formData.terms}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, terms: e.target.checked }))
-            }
           />
-          I agree to the Terms of Service
-        </label>
-        {error && (
-          <p role="alert" className="text-bad font-semibold">
-            {error}
-          </p>
-        )}
-        <button type="submit" className="btn btn-ink w-full" disabled={loading}>
-          {loading ? "Creating account…" : "Create account"}
-        </button>
-        <p className="text-center">
-          Already have an account?{" "}
-          <Link to="/login" className="text-link">
-            Log in
-          </Link>
-        </p>
-      </div>
+          <Field
+            {...bind("email")}
+            label="Email address"
+            type="email"
+            autoComplete="email"
+            required
+          />
+          <Field
+            {...bind("password")}
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            required
+          />
+          <Field
+            {...bind("phone")}
+            label="Phone number"
+            type="tel"
+            autoComplete="tel"
+            required
+          />
+          <button type="submit" className="btn btn-ink w-full">
+            Next
+          </button>
+        </div>
+      ) : (
+        <div key="address" className="space-y-5">
+          <Field
+            {...bind("address1")}
+            label="Address line 1"
+            autoComplete="address-line1"
+            autoFocus
+            required
+          />
+          <Field
+            {...bind("address2")}
+            label="Address line 2 (optional)"
+            autoComplete="address-line2"
+          />
+          <Field
+            {...bind("city")}
+            label="City"
+            autoComplete="address-level2"
+            required
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="state" className="field-label">
+                State
+              </label>
+              <select
+                id="state"
+                {...bind("state")}
+                autoComplete="address-level1"
+                required
+                className="field"
+              >
+                <option value="">Choose</option>
+                {states.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Field
+              {...bind("zip")}
+              label="ZIP code"
+              autoComplete="postal-code"
+              inputMode="numeric"
+              required
+            />
+          </div>
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              required
+              className="accent-signal-deep size-5"
+              checked={formData.terms}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, terms: e.target.checked }))
+              }
+            />
+            I agree to the Terms of Service
+          </label>
+          {error && (
+            <p role="alert" className="font-bold text-[#b3331a]">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="btn border-ink border-2"
+              onClick={() => setStep(1)}
+            >
+              Back
+            </button>
+            <button
+              type="submit"
+              className="btn btn-ink flex-1"
+              disabled={loading}
+            >
+              {loading ? "Creating account…" : "Create account"}
+            </button>
+          </div>
+        </div>
+      )}
+      <p className="mt-6">
+        Already have an account?{" "}
+        <Link to="/login" className="text-link">
+          Log in
+        </Link>
+      </p>
     </form>
   );
 }

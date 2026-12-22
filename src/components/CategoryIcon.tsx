@@ -20,8 +20,8 @@ const icons = {
 export default function CategoryIcon({ category }: { category: Category }) {
   const Icon = icons[category];
   return (
-    <span className="bg-ground grid size-10 shrink-0 place-items-center rounded-full">
-      <Icon size={18} aria-hidden />
+    <span className="bg-ink text-signal grid size-11 shrink-0 place-items-center rounded-xl">
+      <Icon size={20} aria-hidden />
     </span>
   );
 }

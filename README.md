@@ -1,4 +1,7 @@
-# Commerce Bank App
+# Headroom
+
+> Built as **Mint Condition**, then renamed and redesigned in December 2026.
+> The coursework history below describes the original project.
 
 Budgeting web app built as a group project for a data science class at UMKC. Commerce Bank oversaw the project. Team project name: Mint Condition.
 

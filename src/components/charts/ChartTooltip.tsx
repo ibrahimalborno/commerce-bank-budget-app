@@ -8,7 +8,7 @@ interface Props extends TooltipProps<number, string> {
 export default function ChartTooltip({ active, payload, label, title }: Props) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="border-line rounded-lg border bg-white px-3 py-2 text-sm shadow-md">
+    <div className="border-paper-line text-ink rounded-xl border bg-white px-3 py-2 text-sm shadow-md">
       <p className="mb-1 font-semibold">{title ? title(label) : label}</p>
       {payload.map((row) => (
         <p key={row.name} className="flex items-center gap-2">

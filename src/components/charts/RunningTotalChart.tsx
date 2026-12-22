@@ -20,7 +20,7 @@ export default function RunningTotalChart() {
         data={runningTotal}
         margin={{ top: 12, right: 12, bottom: 0, left: 0 }}
       >
-        <CartesianGrid vertical={false} stroke="#e2e0d8" />
+        <CartesianGrid vertical={false} stroke="#dcd6cb" />
         <XAxis
           dataKey="day"
           type="number"
@@ -29,7 +29,7 @@ export default function RunningTotalChart() {
           tickFormatter={(day) => `${month.slice(0, 3)} ${day}`}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: "#4b4942", fontSize: 13 }}
+          tick={{ fill: "#575061", fontSize: 13 }}
           padding={{ left: 14, right: 14 }}
         />
         <YAxis
@@ -39,21 +39,21 @@ export default function RunningTotalChart() {
           tickFormatter={dollars}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: "#4b4942", fontSize: 13 }}
+          tick={{ fill: "#575061", fontSize: 13 }}
         />
         <Tooltip
           content={<ChartTooltip title={(day) => `${month} ${day}`} />}
-          cursor={{ stroke: "#8b887d" }}
+          cursor={{ stroke: "#8a8296" }}
         />
         <ReferenceLine
           y={budgetLimit}
-          stroke="#4b4942"
+          stroke="#575061"
           strokeWidth={1.5}
           strokeDasharray="6 4"
           label={{
-            value: `Budget ${dollars(budgetLimit)}`,
+            value: `Ceiling ${dollars(budgetLimit)}`,
             position: "insideBottomLeft",
-            fill: "#14130f",
+            fill: "#0f0c17",
             fontSize: 13,
             fontWeight: 600,
           }}
@@ -62,9 +62,9 @@ export default function RunningTotalChart() {
           type="stepAfter"
           dataKey="total"
           name="Spent so far"
-          stroke="var(--color-series-1)"
+          stroke="var(--color-signal-deep)"
           strokeWidth={2}
-          fill="var(--color-series-1)"
+          fill="var(--color-signal-deep)"
           fillOpacity={0.1}
           isAnimationActive={false}
         />

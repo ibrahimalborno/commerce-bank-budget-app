@@ -1,101 +1,74 @@
-import { useEffect, useState } from "react";
-import { LuMenu, LuX } from "react-icons/lu";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
+import { appName } from "../brand";
+import Logo from "../components/Logo";
 import ScrollToTop from "../components/ScrollToTop";
 import { getUser } from "../lib/session";
 
 const links = [
-  { to: "/ServiceBudget", label: "Visualization" },
-  { to: "/servicesExpense", label: "Breakdown" },
-  { to: "/servicesAI", label: "AI Teacher" },
+  { to: "/#spending", label: "Spending" },
+  { to: "/#trends", label: "Trends" },
+  { to: "/#coach", label: "Coach" },
   { to: "/about", label: "About" },
 ];
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center font-semibold decoration-mint decoration-4 underline-offset-8 hover:underline ${isActive ? "underline" : ""}`;
-
 export default function SiteLayout() {
-  const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
   const signedIn = getUser() !== null;
-
-  useEffect(() => setOpen(false), [pathname]);
-
-  const account = signedIn ? (
-    <Link to="/dashboard" className="btn btn-ink">
-      Open dashboard
-    </Link>
-  ) : (
-    <>
-      <Link to="/login" className="btn btn-quiet">
-        Log in
-      </Link>
-      <Link to="/signup" className="btn btn-ink">
-        Sign up
-      </Link>
-    </>
-  );
 
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollToTop />
-      <header className="border-line sticky top-0 z-20 border-b bg-white">
-        <div className="wrap flex h-18 items-center justify-between gap-6">
-          <Link to="/" className="shrink-0">
-            <img
-              src="/MintConditionLogo.png"
-              alt="Mint Condition home"
-              className="h-12 w-auto"
-            />
+      <header className="sticky top-3 z-20 mx-auto w-[calc(100%-1.5rem)] max-w-6xl sm:top-4">
+        <div className="border-ink-line bg-ink flex h-16 items-center justify-between gap-4 rounded-full border pr-2 pl-5">
+          <Link to="/" aria-label={`${appName} home`}>
+            <Logo />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Main" className="hidden gap-1 md:flex">
             {links.map((l) => (
-              <NavLink key={l.to} to={l.to} className={linkClass}>
+              <Link
+                key={l.to}
+                to={l.to}
+                className="hover:bg-ink-2 flex min-h-11 items-center rounded-full px-4 font-semibold"
+              >
                 {l.label}
-              </NavLink>
+              </Link>
             ))}
           </nav>
-          <div className="hidden gap-2 lg:flex">{account}</div>
-          <button
-            type="button"
-            className="grid size-11 place-items-center rounded-lg lg:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <LuX size={24} /> : <LuMenu size={24} />}
-          </button>
+          {signedIn ? (
+            <Link to="/overview" className="btn btn-signal">
+              Open app
+            </Link>
+          ) : (
+            <div className="flex">
+              <Link
+                to="/login"
+                className="hover:bg-ink-2 flex min-h-12 items-center rounded-full px-4 font-bold"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="btn btn-signal hidden sm:inline-flex"
+              >
+                Sign up
+              </Link>
+            </div>
+          )}
         </div>
-        {open && (
-          <nav
-            id="mobile-menu"
-            aria-label="Main"
-            className="wrap border-line border-t pt-2 pb-5 lg:hidden"
-          >
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} className={linkClass}>
-                {l.label}
-              </NavLink>
-            ))}
-            <div className="mt-3 flex gap-2 *:flex-1">{account}</div>
-          </nav>
-        )}
       </header>
 
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
 
-      <footer className="bg-ink text-white">
-        <div className="wrap flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Mint Condition</p>
+      <footer className="slab bg-ink">
+        <div className="wrap flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between">
+          <Logo />
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
-            {[{ to: "/", label: "Home" }, ...links].map((l) => (
+            {links.map((l) => (
               <Link
                 key={l.to}
                 to={l.to}
-                className="flex min-h-11 items-center hover:underline"
+                className="text-haze flex min-h-11 items-center hover:text-white"
               >
                 {l.label}
               </Link>

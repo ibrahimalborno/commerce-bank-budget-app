@@ -240,3 +240,13 @@ export const runningTotal = Array.from(
     total: sum(expenses.filter((e) => Number(e.date.slice(-2)) <= i + 1)),
   }),
 );
+
+/** Days of the month still to come after the last recorded expense. */
+export const daysLeft = 30 - runningTotal.length;
+
+/** Purchases to try out against the budget. */
+export const splurges = [
+  { id: "trip", label: "Weekend trip", price: 600 },
+  { id: "laptop", label: "New laptop", price: 1200 },
+  { id: "sofa", label: "Sofa", price: 1500 },
+];

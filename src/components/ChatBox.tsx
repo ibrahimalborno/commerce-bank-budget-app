@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { LuSend } from "react-icons/lu";
+import { LuArrowUp } from "react-icons/lu";
 
 interface Message {
   sender: "user" | "ai";
@@ -64,75 +64,69 @@ export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
   };
 
   return (
-    <section className="panel flex h-[calc(100dvh-20rem)] min-h-96 flex-col !p-0 lg:h-[calc(100dvh-13rem)]">
-      <div
-        ref={logRef}
-        className="flex flex-1 flex-col gap-3 overflow-y-auto p-5 sm:p-6"
-        role="log"
-      >
-        {messages.length === 0 && (
-          <div className="m-auto max-w-lg py-4 text-center">
-            <img
-              src="/robothead.png"
-              alt=""
-              className="mx-auto hidden h-28 w-auto sm:block"
-            />
-            <h2 className="text-2xl sm:mt-4">What would you like to learn?</h2>
-            <p className="text-body mt-1">
-              Ask about budgeting, saving, banking or bonds.
-            </p>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              {suggestions.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => sendMessage(s)}
-                  className="border-line hover:border-ink hover:bg-mint-soft min-h-14 rounded-xl border px-4 py-2 text-left font-semibold"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <p
-            key={i}
-            className={`max-w-[85%] rounded-2xl px-4 py-2.5 whitespace-pre-wrap sm:max-w-[70%] ${
-              m.sender === "user"
-                ? "bg-ink self-end text-white"
-                : m.failed
-                  ? "text-bad self-start bg-[#fdecea]"
-                  : "bg-ground self-start"
-            }`}
-          >
-            {m.text}
-          </p>
-        ))}
-        {loading && (
-          <p className="text-body self-start">AI Teacher is typing…</p>
-        )}
+    <section className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+      <div className="min-w-0">
+        <h2 className="mb-3 text-lg tracking-normal">Good first questions</h2>
+        <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col">
+          {suggestions.map((s) => (
+            <button
+              key={s}
+              type="button"
+              disabled={loading}
+              onClick={() => sendMessage(s)}
+              className="border-ink-line hover:bg-ink-2 min-h-14 shrink-0 rounded-2xl border px-4 py-2 text-left font-semibold disabled:opacity-50"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
       </div>
-      <form
-        onSubmit={handleSubmit}
-        className="border-line flex gap-2 border-t p-3 sm:p-4"
-      >
-        <input
-          className="field"
-          aria-label="Your question"
-          placeholder="Ask about budgeting or bonds"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
-        <button
-          type="submit"
-          className="btn btn-ink"
-          disabled={loading || !input.trim()}
+      <div className="bg-ink-2 flex h-[calc(100dvh-33rem)] min-h-72 min-w-0 flex-col rounded-[2rem] lg:h-[calc(100dvh-21rem)] lg:min-h-96">
+        <div
+          ref={logRef}
+          role="log"
+          className="flex flex-1 flex-col gap-3 overflow-y-auto p-5 sm:p-7"
         >
-          <LuSend size={18} aria-hidden />
-          Send
-        </button>
-      </form>
+          {messages.length === 0 && (
+            <p className="text-haze m-auto max-w-sm text-center text-lg">
+              Ask about budgeting, saving, banking or bonds. No question is too
+              basic.
+            </p>
+          )}
+          {messages.map((m, i) => (
+            <p
+              key={i}
+              className={`max-w-[88%] rounded-3xl px-5 py-3 whitespace-pre-wrap sm:max-w-[75%] ${
+                m.sender === "user"
+                  ? "bg-signal text-ink self-end"
+                  : m.failed
+                    ? "border-coral text-coral self-start border"
+                    : "bg-paper text-ink self-start"
+              }`}
+            >
+              {m.text}
+            </p>
+          ))}
+          {loading && <p className="text-haze self-start">Thinking…</p>}
+        </div>
+        <form onSubmit={handleSubmit} className="flex gap-2 p-3 sm:p-5">
+          <input
+            className="field field-dark !rounded-full"
+            aria-label="Your question"
+            placeholder="Ask about money"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="btn btn-signal"
+            disabled={loading || !input.trim()}
+          >
+            <LuArrowUp size={20} aria-hidden />
+            Send
+          </button>
+        </form>
+      </div>
     </section>
   );
 }
