@@ -1,154 +1,100 @@
-//This is our login page.
-// Axios is a http client for making requests to the server. We use it to send the login request and handle the response. 
-// The jwtDecode library is used to decode the JWT token received from the server.
+import { isAxiosError } from "axios";
+import { type FormEvent, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import AxiosAPI from "../AxiosAPI";
+import { saveSession } from "../lib/session";
 
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import AxiosAPI from "../AxiosAPI"; // Axios instance for making API requests
-import { Button, Checkbox, Label, TextInput } from "flowbite-react"; // UI components from Flowbite
-import { jwtDecode } from "jwt-decode"; // Library to decode JWT tokens
-
-// Define the LoginPage component that actually sends the login request to the server and handles the response.
-// This component is responsible for rendering the login form and managing the login process.
-// It uses React hooks to manage state and side effects so it remembers the user login status  
-// still uses React Router for navigation.
-
-const LoginPage: React.FC = () => {
-  // State variables to manage form inputs and error messages
-  const [email, setEmail] = useState(""); // Stores the email input
-  const [password, setPassword] = useState(""); // Stores the password input
-  const [remember, setRemember] = useState(false); // Tracks the "Remember me" checkbox
-  const [error, setError] = useState(""); // Stores error messages for failed login attempts
-
-  const navigate = useNavigate(); // React Router hook for navigation
-
-  // Function to handle form submission
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); // Prevents the default form submission behavior
-
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
     try {
-      // Send login request to the server
-      const response = await AxiosAPI.post("/auth/login", { email, password });
-      const token: string = (response.data as { token: string }).token; // Extract the JWT token from the response
-
-      // Decode the JWT token to extract user information
-      const decoded: {
-        email: string;
-        user_id: string;
-        username: string;
-        full_name: string;
-        iat: number; // Issued at timestamp
-        exp: number; // Expiration timestamp
-      } = jwtDecode(token);
-
-      // Store the token and user data in localStorage or sessionStorage based on "Remember me"
-      if (remember) {
-        localStorage.setItem("jwtToken", token);
-        localStorage.setItem("user", JSON.stringify(decoded));
-      } else {
-        sessionStorage.setItem("jwtToken", token);
-        sessionStorage.setItem("user", JSON.stringify(decoded));
-      }
-
-      // Set the Authorization header for future Axios requests
-      AxiosAPI.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-
-      // Navigate to the dashboard after successful login
+      const { data } = await AxiosAPI.post<{ token: string }>("/auth/login", {
+        email,
+        password,
+      });
+      saveSession(data.token, remember);
       navigate("/dashboard");
     } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message); // now safe
-        } else {
-          setError("Server or network error.");
-        }
-      }
-      
+      setError(
+        isAxiosError(err) && err.response?.status === 401
+          ? "That email and password don't match. Check them and try again."
+          : "We couldn't log you in just now. Please try again in a moment.",
+      );
+      setLoading(false);
+    }
   };
 
-  // Rending the login form and layout
   return (
-    <div className="flex min-h-screen items-start justify-center bg-gradient-to-r from-blue-800 to-blue-400 pt-10">
-      {/* Container for the login form */}
-      <div className="w-full max-w-md space-y-6 rounded-lg bg-amber-400 p-8 shadow-md">
-        <h2 className="text-center text-2xl font-bold text-gray-800">Login</h2>
-
-        {/* Login form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Email input field */}
+    <div className="bg-mint grid flex-1 place-items-center px-5 py-14">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-9">
+        <h1 className="text-3xl">Log in</h1>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
-            <div className="mb-2 block">
-              <Label htmlFor="email">Email Address</Label>
-            </div>
-            <TextInput
+            <label htmlFor="email" className="field-label">
+              Email address
+            </label>
+            <input
               id="email"
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)} // Update email state on input change
-              placeholder="Enter your email"
+              autoComplete="email"
               required
-              shadow
+              className="field"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-
-          {/* Password input field */}
           <div>
-            <div className="mb-2 block">
-              <Label htmlFor="password">Password</Label>
-            </div>
-            <TextInput
+            <label htmlFor="password" className="field-label">
+              Password
+            </label>
+            <input
               id="password"
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)} // Update password state on input change
-              placeholder="Enter your password"
+              autoComplete="current-password"
               required
-              shadow
+              className="field"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-
-          {/* Remember Me checkbox and Forgot Password link */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="remember"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)} // Update "Remember me" state
-              />
-              <Label htmlFor="remember" className="text-gray-600">
-                Remember me
-              </Label>
-            </div>
-            <Link
-              to="/forgot-password"
-              className="text-sm text-blue-600 hover:underline"
-            >
-              Forgot password?
-            </Link>
-          </div>
-
-          {/* Error message display */}
-          {error && <p className="text-center text-sm text-red-600">{error}</p>}
-
-          {/* Submit button */}
-          <Button
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              className="check"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
+            Remember me
+          </label>
+          {error && (
+            <p role="alert" className="text-bad font-semibold">
+              {error}
+            </p>
+          )}
+          <button
             type="submit"
-            className="w-full bg-blue-800 hover:bg-blue-900 focus:ring focus:ring-blue-300"
+            className="btn btn-ink w-full"
+            disabled={loading}
           >
-            Login
-          </Button>
+            {loading ? "Logging in…" : "Log in"}
+          </button>
         </form>
-
-        {/* Link to the signup page */}
-        <p className="text-center text-sm text-gray-600">
-          Don't have an account?{" "}
-          <Link to="/signup" className="text-blue-600 hover:underline">
-            Sign up
+        <p className="mt-6 text-center">
+          New here?{" "}
+          <Link to="/signup" className="text-link">
+            Create an account
           </Link>
         </p>
       </div>
     </div>
   );
-};
-
-export default LoginPage; // Export the component for use in other parts of the app
+}

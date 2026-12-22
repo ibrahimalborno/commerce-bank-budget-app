@@ -1,20 +1,36 @@
-import React, { useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { LuSend } from "react-icons/lu";
 
 interface Message {
   sender: "user" | "ai";
   text: string;
+  failed?: boolean;
 }
 
-const ChatBox: React.FC = () => {
+const suggestions = [
+  "How do I start a monthly budget?",
+  "What is the 50/30/20 rule?",
+  "How big should an emergency fund be?",
+  "How do savings bonds work?",
+];
+
+export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(firstQuestion ?? "");
   const [loading, setLoading] = useState(false);
+  const logRef = useRef<HTMLDivElement>(null);
 
-  const sendMessage = async () => {
-    if (!input.trim()) return;
+  useEffect(() => {
+    if (messages.length > 0) {
+      logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+    }
+  }, [messages, loading]);
 
-    const userMsg: Message = { sender: "user", text: input };
-    setMessages((prev) => [...prev, userMsg]);
+  const sendMessage = async (text: string) => {
+    const prompt = text.trim();
+    if (!prompt || loading) return;
+
+    setMessages((prev) => [...prev, { sender: "user", text: prompt }]);
     setInput("");
     setLoading(true);
 
@@ -22,63 +38,101 @@ const ChatBox: React.FC = () => {
       const res = await fetch("http://localhost:5000/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: input }),
+        body: JSON.stringify({ prompt }),
       });
-
-      if (!res.ok) throw new Error("Failed to get response from Gemini API");
-
+      if (!res.ok) throw new Error(`Chat request failed: ${res.status}`);
       const data = await res.json();
-      const aiReply: Message = { sender: "ai", text: data.response };
-
-      setMessages((prev) => [...prev, aiReply]);
-    } catch (err) {
+      setMessages((prev) => [...prev, { sender: "ai", text: data.response }]);
+    } catch (error) {
+      console.error(error);
       setMessages((prev) => [
         ...prev,
-        { sender: "ai", text: "⚠️ Failed to reach Gemini API." },
+        {
+          sender: "ai",
+          text: "I couldn't connect just now. Please try your question again in a moment.",
+          failed: true,
+        },
       ]);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    sendMessage(input);
+  };
+
   return (
-    <div className="mx-auto flex h-[80vh] max-h-190 w-full max-w-2xl flex-col rounded-xl bg-white p-4 shadow-lg">
-      <div className="mb-4 flex-1 space-y-3 overflow-y-auto">
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`max-w-[75%] rounded-xl px-4 py-2 text-white ${
-              msg.sender === "user"
-                ? "self-end bg-blue-600"
-                : "self-start bg-gray-700"
+    <section className="panel flex h-[calc(100dvh-20rem)] min-h-96 flex-col !p-0 lg:h-[calc(100dvh-13rem)]">
+      <div
+        ref={logRef}
+        className="flex flex-1 flex-col gap-3 overflow-y-auto p-5 sm:p-6"
+        role="log"
+      >
+        {messages.length === 0 && (
+          <div className="m-auto max-w-lg py-4 text-center">
+            <img
+              src="/robothead.png"
+              alt=""
+              className="mx-auto hidden h-28 w-auto sm:block"
+            />
+            <h2 className="text-2xl sm:mt-4">What would you like to learn?</h2>
+            <p className="text-body mt-1">
+              Ask about budgeting, saving, banking or bonds.
+            </p>
+            <div className="mt-6 grid gap-2 sm:grid-cols-2">
+              {suggestions.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => sendMessage(s)}
+                  className="border-line hover:border-ink hover:bg-mint-soft min-h-14 rounded-xl border px-4 py-2 text-left font-semibold"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <p
+            key={i}
+            className={`max-w-[85%] rounded-2xl px-4 py-2.5 whitespace-pre-wrap sm:max-w-[70%] ${
+              m.sender === "user"
+                ? "bg-ink self-end text-white"
+                : m.failed
+                  ? "text-bad self-start bg-[#fdecea]"
+                  : "bg-ground self-start"
             }`}
           >
-            {msg.text}
-          </div>
+            {m.text}
+          </p>
         ))}
         {loading && (
-          <div className="text-sm text-gray-500 italic">AI is typing...</div>
+          <p className="text-body self-start">AI Teacher is typing…</p>
         )}
       </div>
-      <div className="flex gap-2">
+      <form
+        onSubmit={handleSubmit}
+        className="border-line flex gap-2 border-t p-3 sm:p-4"
+      >
         <input
+          className="field"
+          aria-label="Your question"
+          placeholder="Ask about budgeting or bonds"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          className="flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:outline-none"
-          placeholder="Ask about budgeting or bonds..."
-          disabled={loading}
         />
         <button
-          onClick={sendMessage}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700 disabled:opacity-50"
-          disabled={loading}
+          type="submit"
+          className="btn btn-ink"
+          disabled={loading || !input.trim()}
         >
+          <LuSend size={18} aria-hidden />
           Send
         </button>
-      </div>
-    </div>
+      </form>
+    </section>
   );
-};
-
-export default ChatBox;
+}

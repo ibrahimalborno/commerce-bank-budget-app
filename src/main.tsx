@@ -1,44 +1,46 @@
-// src/main.tsx
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import Home from "./pages/Home.tsx";
-import DashboardHome from "./pages/DashboardHome.tsx";
-import AITeacher from "./pages/AITeacher.tsx";
-import SpendingBreakdown from "./pages/SpendingBreakdown.tsx";
-import LoginPage from "./pages/LoginPage.tsx";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./index.css";
 
-import { NavbarHome } from "./components/NavbarHome.tsx";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import About from "./pages/About.tsx";
-import ServiceAI from "./pages/ServiceAI.tsx";
-import ServicesExpense from "./pages/SerivcesExpense.tsx";
-import ExpenseTablePage from "./pages/ExpenseTablePage.tsx";
-import FlowbiteChartsPage from "./pages/ServiceBudget.tsx";
-import { FooterHome } from "./components/FooterHome.tsx";
-import SettingsPage from "./pages/settings.tsx";
-import SignUp from "./pages/SignUp.tsx";
+import AppLayout from "./layouts/AppLayout";
+import SiteLayout from "./layouts/SiteLayout";
+import About from "./pages/About";
+import AITeacher from "./pages/AITeacher";
+import DashboardHome from "./pages/DashboardHome";
+import ExpenseTablePage from "./pages/ExpenseTablePage";
+import Home from "./pages/Home";
+import LoginPage from "./pages/LoginPage";
+import NotFound from "./pages/NotFound";
+import ServiceAI from "./pages/ServiceAI";
+import ServiceBudget from "./pages/ServiceBudget";
+import ServicesExpense from "./pages/ServicesExpense";
+import SettingsPage from "./pages/Settings";
+import SignUp from "./pages/SignUp";
+import SpendingBreakdown from "./pages/SpendingBreakdown";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Router>
-      <NavbarHome />
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/spending-breakdown" element={<SpendingBreakdown />} />
-        <Route path="/dashboard" element={<DashboardHome />} />
-        <Route path="/ai-teacher" element={<AITeacher />} />
-        <Route path="/expensetable" element={<ExpenseTablePage />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/servicesAI" element={<ServiceAI />} />
-        <Route path="/servicesExpense" element={<ServicesExpense />} />
-        <Route path="/ServiceBudget" element={<FlowbiteChartsPage />} />
-        <Route path="*" element={<div>404 Not Found</div>} />
-       <Route path="/settings" element={<SettingsPage/>} />
-       <Route path="/signup" element={<SignUp/>} />
+        <Route element={<SiteLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/servicesAI" element={<ServiceAI />} />
+          <Route path="/servicesExpense" element={<ServicesExpense />} />
+          <Route path="/ServiceBudget" element={<ServiceBudget />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardHome />} />
+          <Route path="/expensetable" element={<ExpenseTablePage />} />
+          <Route path="/spending-breakdown" element={<SpendingBreakdown />} />
+          <Route path="/ai-teacher" element={<AITeacher />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
       </Routes>
-      <FooterHome />
-    </Router>
-  </StrictMode>
+    </BrowserRouter>
+  </StrictMode>,
 );

@@ -1,95 +1,62 @@
-import React from "react";
+import FeatureHero from "../components/FeatureHero";
 
-const ServiceAI: React.FC = () => {
+const points = [
+  {
+    title: "Ask at any hour",
+    text: "Type a question and get an answer in about five sentences.",
+  },
+  {
+    title: "Plain language",
+    text: "Explanations use simple words, so you don't need a finance background.",
+  },
+  {
+    title: "Only about money",
+    text: "It sticks to finances and banking, and says so when a question is off topic.",
+  },
+];
+
+export default function ServiceAI() {
   return (
-    <section className="/* full viewport height */ /* center horizontally, align to top */ /* padding around */ flex min-h-screen items-start justify-center bg-gradient-to-br  px-4 py-12">
-      <div className="flex w-full max-w-3xl items-center gap-10 rounded-3xl bg-white p-8 shadow-2xl md:flex-row md:p-16">
-        {/* Image/Illustration */}
-        <div className="flex-shrink-0">
+    <>
+      <FeatureHero
+        title="Meet your AI Teacher"
+        text="A patient tutor for budgeting, saving, banking and bonds, built on Google's Gemini."
+        to="/ai-teacher"
+        action="Try the AI Teacher"
+        image={
           <img
             src="/robothead.png"
-            alt="AI Teacher"
-            className="h-48 w-48 object-contain"
+            alt=""
+            className="mx-auto h-48 w-auto lg:h-64"
           />
+        }
+      />
+      <section className="wrap grid gap-12 py-16 lg:grid-cols-2 lg:py-24">
+        <div className="space-y-8">
+          {points.map((p) => (
+            <div key={p.title}>
+              <h2 className="text-2xl">{p.title}</h2>
+              <p className="text-body mt-1.5 max-w-md text-lg">{p.text}</p>
+            </div>
+          ))}
         </div>
-        {/* Content */}
-        <div>
-          <h1 className="mb-4 text-4xl font-extrabold text-amber-400">
-            Meet Your AI Teacher!
-          </h1>
-          <p className="mb-6 text-lg text-gray-700">
-            Unlock a new era of learning with our intelligent AI Teacher. Get
-            instant answers, personalized guidance, and interactive lessons—
-            anytime, anywhere. Perfect for students, lifelong learners, and
-            educators!
-          </p>
-          <ul className="mb-6 space-y-2">
-            <li className="flex items-center">
-              <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-blue-700">
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </span>
-              24/7 Instant Q&A
-            </li>
-            <li className="flex items-center">
-              <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-blue-700">
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 8v4l3 3"
-                  />
-                  <circle cx="12" cy="12" r="10" />
-                </svg>
-              </span>
-              Personalized Learning Paths
-            </li>
-            <li className="flex items-center">
-              <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-blue-700">
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M8 17l4 4 4-4m0-5V3"
-                  />
-                </svg>
-              </span>
-              Interactive & Engaging Lessons
-            </li>
-          </ul>
-          <a
-            href="/ai-teacher"
-            className="inline-block rounded-lg bg-blue-600 px-8 py-3 font-semibold text-white shadow transition-colors duration-200 hover:bg-blue-700 focus:ring-4 focus:ring-indigo-300"
-          >
-            Try AI Teacher Now
-          </a>
-        </div>
-      </div>
-    </section>
+        <figure className="panel self-start">
+          <figcaption className="mb-4 font-bold">
+            Example conversation
+          </figcaption>
+          <div className="flex flex-col gap-3">
+            <p className="bg-ink max-w-[85%] self-end rounded-2xl px-4 py-2.5 text-white">
+              What is the 50/30/20 rule?
+            </p>
+            <p className="bg-ground max-w-[85%] self-start rounded-2xl px-4 py-2.5">
+              It's a simple way to split the money you take home. About 50% goes
+              to needs like rent and groceries. About 30% goes to wants, like
+              eating out. The last 20% goes to savings and paying off debt. You
+              can adjust the numbers to fit your life.
+            </p>
+          </div>
+        </figure>
+      </section>
+    </>
   );
-};
-
-export default ServiceAI;
+}

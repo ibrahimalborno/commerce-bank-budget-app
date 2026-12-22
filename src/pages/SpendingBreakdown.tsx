@@ -1,75 +1,94 @@
-import React from "react";
-import LineChart from "../components/LineChart";
-import RadialChart from "../components/RadialChart";
-import CategoryChart from "../components/MoneyGraph";
+import CategoryBars from "../components/CategoryBars";
+import MonthCompare from "../components/charts/MonthCompare";
+import RunningTotalChart from "../components/charts/RunningTotalChart";
+import TrendChart from "../components/charts/TrendChart";
+import PageHeader from "../components/PageHeader";
+import {
+  byCategory,
+  month,
+  previousMonth,
+  previousSpent,
+  spent,
+  year,
+} from "../data/budget";
+import { dollars, money, percent } from "../lib/format";
 
-const SpendingBreakdown: React.FC = () => {
-    return (
-        <div className="p-6 bg-gradient-to-r from-blue-800 to-blue-400 min-h-screen">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                {/* Graph Spots */}
-                <div className="bg-amber-300 shadow-md rounded-lg p-4">
-                    <h2 className="text-lg font-semibold mb-2">Graph 1</h2>
-                    <div className=" rounded"> <LineChart/></div>
-                </div>
-                <div className="bg-amber-400 shadow-md rounded-lg p-4">
-                    <h2 className="text-lg font-semibold mb-2">Graph 2</h2>
-                    <div className=" bg-gray-200 rounded"><RadialChart/></div>
-                </div>
-                <div className="bg-amber-300 shadow-md rounded-lg p-4">
-                    <h2 className="text-lg font-semibold mb-2">Graph 3</h2>
-                    <div className=" bg-gray-200 rounded"><CategoryChart startValue={50} maxPoints={50}/>  </div>
-                </div>
-                <div className="bg-amber-400 shadow-md rounded-lg p-4">
-                    <h2 className="text-lg font-semibold mb-2">Graph 4</h2>
-                    <div className=" bg-gray-200 rounded">  </div>
-                </div>
-            </div>
+const biggestRise = [...byCategory].sort(
+  (a, b) => b.amount - b.previous - (a.amount - a.previous),
+)[0];
+const rise = biggestRise.amount - biggestRise.previous;
 
-            {/* Spending Breakdown Table */}
-            <div className="bg-white shadow-md rounded-lg p-4">
-                <h2 className="text-lg font-semibold mb-4">Spending Breakdown</h2>
-                <div className="overflow-x-auto">
-                    <table className="table-auto w-full text-left border-collapse border border-gray-300">
-                        <thead className="bg-gray-200">
-                            <tr>
-                                <th className="px-4 py-2 border border-gray-300">Category</th>
-                                <th className="px-4 py-2 border border-gray-300">Amount</th>
-                                <th className="px-4 py-2 border border-gray-300">Percentage</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td className="px-4 py-2 border border-gray-300">Food</td>
-                                <td className="px-4 py-2 border border-gray-300">$200</td>
-                                <td className="px-4 py-2 border border-gray-300">20%</td>
-                            </tr>
-                            <tr>
-                                <td className="px-4 py-2 border border-gray-300">Rent</td>
-                                <td className="px-4 py-2 border border-gray-300">$800</td>
-                                <td className="px-4 py-2 border border-gray-300">40%</td>
-                            </tr>
-                            <tr>
-                                <td className="px-4 py-2 border border-gray-300">Utilities</td>
-                                <td className="px-4 py-2 border border-gray-300">$150</td>
-                                <td className="px-4 py-2 border border-gray-300">15%</td>
-                            </tr>
-                            <tr>
-                                <td className="px-4 py-2 border border-gray-300">Entertainment</td>
-                                <td className="px-4 py-2 border border-gray-300">$100</td>
-                                <td className="px-4 py-2 border border-gray-300">10%</td>
-                            </tr>
-                            <tr>
-                                <td className="px-4 py-2 border border-gray-300">Savings</td>
-                                <td className="px-4 py-2 border border-gray-300">$250</td>
-                                <td className="px-4 py-2 border border-gray-300">25%</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    );
-};
+function change(amount: number, previous: number) {
+  const diff = Math.round(amount - previous);
+  if (diff === 0) return "No change";
+  return `${diff > 0 ? "+" : "−"}${dollars(Math.abs(diff))}`;
+}
 
-export default SpendingBreakdown;
+export default function SpendingBreakdown() {
+  return (
+    <>
+      <PageHeader title="Reports" sample>
+        {rise > 0
+          ? `${biggestRise.category} rose the most in ${month} ${year}, up ${dollars(rise)} from ${previousMonth}.`
+          : `No category rose in ${month} ${year}.`}
+      </PageHeader>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="panel">
+          <h2 className="mb-4 text-xl">Spending so far in {month}</h2>
+          <RunningTotalChart />
+        </section>
+        <section className="panel">
+          <h2 className="mb-4 text-xl">Watched categories by month</h2>
+          <TrendChart />
+        </section>
+        <section className="panel">
+          <h2 className="mb-4 text-xl">
+            {month} compared with {previousMonth}
+          </h2>
+          <MonthCompare />
+        </section>
+        <section className="panel">
+          <h2 className="mb-4 text-xl">Share of {month} spending</h2>
+          <CategoryBars />
+        </section>
+
+        <section className="panel lg:col-span-2">
+          <h2 className="mb-3 text-xl">All categories</h2>
+          <table className="w-full text-right text-sm tabular-nums sm:text-base">
+            <thead>
+              <tr className="border-line text-body border-b text-sm">
+                <th className="py-3 text-left font-semibold">Category</th>
+                <th className="py-3 font-semibold">Amount</th>
+                <th className="py-3 font-semibold">Share</th>
+                <th className="py-3 font-semibold">vs {previousMonth}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-line divide-y">
+              {byCategory.map((c) => (
+                <tr key={c.category}>
+                  <th scope="row" className="py-3 text-left font-semibold">
+                    {c.category}
+                  </th>
+                  <td>{money(c.amount)}</td>
+                  <td>{percent(c.share)}</td>
+                  <td>{change(c.amount, c.previous)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-ink border-t-2 font-bold">
+                <th scope="row" className="py-3 text-left">
+                  Total
+                </th>
+                <td>{money(spent)}</td>
+                <td>100%</td>
+                <td>{change(spent, previousSpent)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+      </div>
+    </>
+  );
+}

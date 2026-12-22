@@ -1,5 +1,95 @@
 @import "tailwindcss";
-@plugin "flowbite-react/plugin/tailwindcss";
-@source "../.flowbite-react/class-list.json";
+@import "@fontsource-variable/archivo/index.css";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+
+  /* Yellow and ink come from the Mint Condition logo. */
+  --color-mint: #f8d600;
+  --color-mint-soft: #fff6bf;
+  --color-ink: #14130f;
+  --color-body: #4b4942;
+  --color-line: #e2e0d8;
+  --color-ground: #f5f4f0;
+  --color-action: #1d4fc4;
+  --color-action-dark: #163e9b;
+
+  --color-good: #0b7a3b;
+  --color-warn: #8f5300;
+  --color-bad: #b42318;
+
+  /* Chart series, checked for colour-blind separation in this order. */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-action);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ink {
+    @apply bg-ink text-white hover:bg-[#35332b];
+  }
+  .btn-action {
+    @apply bg-action hover:bg-action-dark text-white;
+  }
+  .btn-quiet {
+    @apply border-line text-ink hover:bg-ground border bg-white;
+  }
+  .field {
+    @apply text-ink block min-h-11 w-full rounded-lg border border-[#8b887d] bg-white px-3.5 text-base placeholder:text-[#737067];
+  }
+  .field:focus {
+    @apply border-action outline-action outline-2 -outline-offset-1;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+  .check {
+    @apply accent-action size-5 shrink-0;
+  }
+  .panel {
+    @apply border-line rounded-2xl border bg-white p-5 sm:p-6;
+  }
+  .text-link {
+    @apply text-action font-semibold underline-offset-4 hover:underline;
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+}

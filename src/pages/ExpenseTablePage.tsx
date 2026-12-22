@@ -1,13 +1,14 @@
-import React from "react";
-import ExpenseTable from '../components/ExpenseTable'
+import ExpenseTable from "../components/ExpenseTable";
+import PageHeader from "../components/PageHeader";
+import { month, year } from "../data/budget";
 
-
-const ExpenseTablePage: React.FC = () => (
-    <main className="p-4">
-      {/* any other content */}
+export default function ExpenseTablePage() {
+  return (
+    <>
+      <PageHeader title="Expenses" sample>
+        Everything you spent in {month} {year}
+      </PageHeader>
       <ExpenseTable />
-    </main>
-  )
-
-
-export default ExpenseTablePage;
+    </>
+  );
+}

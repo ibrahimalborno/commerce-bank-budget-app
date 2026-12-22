@@ -1,76 +1,127 @@
-import React from 'react'
-import { Table } from 'flowbite-react'
+import { useMemo, useState } from "react";
+import { LuSearch } from "react-icons/lu";
+import { categories, expenses } from "../data/budget";
+import { money, shortDate } from "../lib/format";
+import CategoryIcon from "./CategoryIcon";
+import ExpenseList from "./ExpenseList";
 
+const sorts = {
+  newest: "Newest first",
+  oldest: "Oldest first",
+  highest: "Highest price",
+  lowest: "Lowest price",
+};
+type Sort = keyof typeof sorts;
 
+export default function ExpenseTable() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [sort, setSort] = useState<Sort>("newest");
 
-export interface Expense {
-  id: number
-  price: number
-  seller: string
-  date: string
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return expenses
+      .filter((e) => category === "All" || e.category === category)
+      .filter((e) => `${e.seller} ${e.category}`.toLowerCase().includes(q))
+      .sort((a, b) => {
+        if (sort === "highest") return b.price - a.price;
+        if (sort === "lowest") return a.price - b.price;
+        return sort === "newest"
+          ? b.date.localeCompare(a.date)
+          : a.date.localeCompare(b.date);
+      });
+  }, [query, category, sort]);
+
+  const total = rows.reduce((t, e) => t + e.price, 0);
+
+  return (
+    <section className="panel">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div className="relative">
+          <LuSearch
+            size={18}
+            aria-hidden
+            className="text-body absolute top-3.5 left-3.5"
+          />
+          <input
+            type="search"
+            className="field pl-10"
+            placeholder="Search expenses"
+            aria-label="Search expenses"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <select
+          className="field"
+          aria-label="Category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="All">All categories</option>
+          {categories.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+        <select
+          className="field"
+          aria-label="Sort by"
+          value={sort}
+          onChange={(e) => setSort(e.target.value as Sort)}
+        >
+          {Object.entries(sorts).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <p className="mt-5 mb-2 flex justify-between gap-4" aria-live="polite">
+        <span className="text-body">
+          {rows.length} {rows.length === 1 ? "expense" : "expenses"}
+        </span>
+        <strong className="tabular-nums">Total {money(total)}</strong>
+      </p>
+
+      {rows.length === 0 ? (
+        <p className="border-line text-body border-t py-12 text-center">
+          No expenses match. Try another search or category.
+        </p>
+      ) : (
+        <>
+          <div className="border-line border-t sm:hidden">
+            <ExpenseList expenses={rows} />
+          </div>
+          <table className="hidden w-full text-left sm:table">
+            <thead>
+              <tr className="border-line text-body border-y text-sm">
+                <th className="py-3 font-semibold">Seller</th>
+                <th className="py-3 font-semibold">Category</th>
+                <th className="py-3 font-semibold">Date</th>
+                <th className="py-3 text-right font-semibold">Price</th>
+              </tr>
+            </thead>
+            <tbody className="divide-line divide-y">
+              {rows.map((e) => (
+                <tr key={e.id} className="hover:bg-ground">
+                  <td className="py-2.5 font-semibold">
+                    <span className="flex items-center gap-3">
+                      <CategoryIcon category={e.category} />
+                      {e.seller}
+                    </span>
+                  </td>
+                  <td>{e.category}</td>
+                  <td>{shortDate(e.date)}</td>
+                  <td className="text-right font-semibold tabular-nums">
+                    {money(e.price)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </section>
+  );
 }
-
-// your data (you can also move this into its own `data/expenses.ts` if you like)
-const expenses: Expense[] = [
-  { id: 1, price: 45.99, seller: 'Amazon',    date: '2024-06-01' },
-  { id: 2, price: 12.5,  seller: 'Starbucks', date: '2024-06-03' },
-  { id: 3, price: 120.0, seller: 'Best Buy',  date: '2024-06-05' },
-  { id: 4, price: 8.75,  seller: 'Walmart',   date: '2024-06-07' },
-]
-
-// helpers (you can also move these out to `utils/` if you prefer)
-const getPriceColor = (price: number) => {
-  if (price > 100) return 'text-red-600'
-  if (price > 50)  return 'text-orange-500'
-  if (price > 20)  return 'text-yellow-500'
-  return 'text-green-600'
-}
-
-const getSellerColor = (seller: string) => {
-  const colors: Record<string,string> = {
-    Amazon:    'bg-yellow-100 text-yellow-800',
-    Starbucks: 'bg-green-100  text-green-800',
-    'Best Buy':'bg-blue-100   text-blue-800',
-    Walmart:   'bg-purple-100 text-purple-800',
-  }
-  return colors[seller] || 'bg-gray-100 text-gray-800'
-}
-
-const ExpenseTable: React.FC = () => (
-  <div className="max-w-3xl mx-auto mt-10 p-6 bg-amber-400 rounded-lg shadow-lg">
-    <h2 className="text-2xl font-bold mb-6 text-gray-800 text-center">
-      Your Spending Habits
-    </h2>
-    <Table hoverable className="w-full">
-      <thead>
-        <tr>
-          <th className="text-lg px-6 py-3 text-left">Price</th>
-          <th className="text-lg px-6 py-3 text-left">Seller</th>
-          <th className="text-lg px-6 py-3 text-left">Date</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y">
-        {expenses.map(expense => (
-          <tr key={expense.id} className="bg-white hover:bg-gray-50">
-            <td className={`font-semibold px-6 py-4 ${getPriceColor(expense.price)}`}>
-              ${expense.price.toFixed(2)}
-            </td>
-            <td className="px-6 py-4">
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${getSellerColor(expense.seller)}`}>
-                {expense.seller}
-              </span>
-            </td>
-            <td className="px-6 py-4">
-              <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded">
-                {new Date(expense.date).toLocaleDateString()}
-              </span>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-       
-  </div>
-)
-
-export default ExpenseTable

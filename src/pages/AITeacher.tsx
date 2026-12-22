@@ -1,13 +1,15 @@
-import React from "react";
+import { useLocation } from "react-router-dom";
 import ChatBox from "../components/ChatBox";
+import PageHeader from "../components/PageHeader";
 
-const AITeacher: React.FC = () => {
+export default function AITeacher() {
+  const { state } = useLocation();
   return (
-    <div className="p-6 font-sans">
-      <h1 className="mb-4 text-2xl font-bold">AI Teacher</h1>
-      <ChatBox />
-    </div>
+    <>
+      <PageHeader title="AI Teacher">
+        Answers are for learning and can be wrong. They aren't financial advice.
+      </PageHeader>
+      <ChatBox firstQuestion={state?.question} />
+    </>
   );
-};
-
-export default AITeacher;
+}
