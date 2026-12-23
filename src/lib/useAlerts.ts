@@ -1,17 +1,23 @@
-import { dayOf, today } from "../data/budget";
 import { useBudget } from "./budgetContext";
-import { dollars } from "./format";
+import { dayOf, monthOf } from "./dates";
+import { dollars, shortDate } from "./format";
+import { summarize } from "./summary";
 
 const SOON = 5; // days
 
-/** Things worth knowing now, following the switches in Settings. */
+/** Things worth knowing about this month, following Settings. */
 export function useAlerts(): string[] {
-  const { prefs, bills, isPaid, byCategory, safe } = useBudget();
+  const budget = useBudget();
+  const { prefs, today } = budget;
+  const { monthBills, byCategory, safe } = budget.isCurrent
+    ? budget
+    : summarize(budget, monthOf(today), today);
   const alerts: string[] = [];
   if (prefs.limitWarnings) {
-    if (safe < 0) alerts.push(`You're ${dollars(-safe)} over budget.`);
+    if (budget.budgetLimit && safe < 0)
+      alerts.push(`You're ${dollars(-safe)} over budget.`);
     for (const c of byCategory) {
-      if (c.amount > c.limit) {
+      if (c.limit && c.amount > c.limit) {
         alerts.push(
           `${c.category} is ${dollars(c.amount - c.limit)} over its limit.`,
         );
@@ -19,11 +25,17 @@ export function useAlerts(): string[] {
     }
   }
   if (prefs.billReminders) {
-    for (const bill of bills) {
+    for (const bill of monthBills) {
       const days = dayOf(bill.due) - dayOf(today);
-      if (!isPaid(bill.id) && days <= SOON) {
+      if (!bill.paid && days <= SOON) {
         alerts.push(
-          `${bill.name}, ${dollars(bill.amount)}, is due in ${days} days.`,
+          `${bill.name}, ${dollars(bill.amount)}, ${
+            days < 0
+              ? `was due ${shortDate(bill.due)}`
+              : days === 0
+                ? "is due today"
+                : `is due in ${days} ${days === 1 ? "day" : "days"}`
+          }.`,
         );
       }
     }

@@ -62,7 +62,7 @@ example data.
 
 ```text
 React frontend (src/) ──► Node.js backend (backends/Node.js backend/) ──► Database
-                      └──► Spring Boot backend (backends/Java Backend/) ──► Gemini
+                                    └──► Gemini service (backends/Java Backend/) ──► Gemini
 ```
 
 - `src/` holds the React app: pages, components, and the Axios API
@@ -74,10 +74,34 @@ React frontend (src/) ──► Node.js backend (backends/Node.js backend/) ─�
 - `backends/MintConditionExampleDB.sql` is the example database
   schema.
 
+## Run it locally
+
+You need Node.js 22 or later, MySQL 8, and Java 17 with Maven for the coach.
+
+1. **Database:** create a database, then load
+   `backends/MintConditionExampleDB.sql` into it. This replaces any tables
+   with the same names, so use a new database. The backend adds the
+   `user_budgets` table itself the first time it starts.
+2. **Backend:** in `backends/Node.js backend/`, copy `.env.example` to
+   `.env` and fill it in. Then run `npm install` and `npm start`.
+3. **App:** in the main folder, run `npm install` and `npm run dev`, then
+   open http://localhost:5173.
+4. **Coach (optional):** in `backends/Java Backend/java_gemini_connection/`,
+   copy `.env.example` to `.env` and add a Gemini key. Then run
+   `mvn spring-boot:run`.
+
+The app talks to the Node backend. The Spring Boot login service in
+`gs-spring-boot-main` is no longer used.
+
+To test the backend, run `npm test` in its folder. The tests use the
+database in `.env` and remove the accounts they create.
+
 ## Security Considerations
 
 - **JWT authentication:** sign up and login issue tokens used for
-  authenticated requests.
+  authenticated requests. Passwords are hashed with bcrypt.
+- **Cards:** only a card's name and last four digits are stored. The
+  backend drops anything else.
 - **Passwords and keys stay out of the frontend:** API calls go
   through the backend rather than calling services directly from the
   browser.
@@ -97,8 +121,6 @@ because it needed its own service on the Java side.
 ## Future Improvements
 
 - Finish moving the remaining features to one backend instead of two.
-- Add transaction categories and monthly budget reports.
-- Add automated tests for the API routes.
 
 ## Repository Structure
 

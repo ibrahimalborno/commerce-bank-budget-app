@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from "react";
-import { type Category, categories, isoDay, today } from "../data/budget";
+import { type Category, categories, inDateOrder } from "../data/budget";
 import { useBudget } from "../lib/budgetContext";
 import Modal from "./Modal";
 
 export default function AddPurchase({ onClose }: { onClose: () => void }) {
-  const { cards, expenses, update } = useBudget();
+  const { cards, expenses, today, update } = useBudget();
   const [seller, setSeller] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState<Category>("Food");
@@ -23,9 +23,7 @@ export default function AddPurchase({ onClose }: { onClose: () => void }) {
     };
     update(
       {
-        expenses: [...expenses, purchase].sort((a, b) =>
-          a.date.localeCompare(b.date),
-        ),
+        expenses: inDateOrder([...expenses, purchase]),
       },
       `Added ${purchase.seller}`,
     );
@@ -76,7 +74,6 @@ export default function AddPurchase({ onClose }: { onClose: () => void }) {
             <input
               id="purchase-date"
               type="date"
-              min={isoDay(1)}
               max={today}
               className="field"
               required

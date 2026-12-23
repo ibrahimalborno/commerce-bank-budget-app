@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { LuArrowUp } from "react-icons/lu";
+import AxiosAPI from "../AxiosAPI";
 
 interface Message {
   sender: "user" | "ai";
@@ -35,13 +36,9 @@ export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt }),
+      const { data } = await AxiosAPI.post<{ response: string }>("/chat", {
+        prompt,
       });
-      if (!res.ok) throw new Error(`Chat request failed: ${res.status}`);
-      const data = await res.json();
       setMessages((prev) => [...prev, { sender: "ai", text: data.response }]);
     } catch (error) {
       console.error(error);
@@ -114,6 +111,7 @@ export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
             className="field !rounded-full"
             aria-label="Your question"
             placeholder="Ask about money"
+            maxLength={2000}
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />

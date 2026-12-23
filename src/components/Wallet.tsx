@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import { useBudget } from "../lib/budgetContext";
+import { monthName } from "../lib/dates";
 import { money } from "../lib/format";
 import { sum } from "../lib/summary";
 import CardFace from "./CardFace";
 
 /** Cards overlap like in a wallet. Pick one to bring it to the front. */
 export default function Wallet({ onAdd }: { onAdd?: () => void }) {
-  const { cards, expenses } = useBudget();
+  const { cards, monthExpenses, isCurrent, month } = useBudget();
   const [picked, setPicked] = useState<string | null>(null);
 
   if (cards.length === 0) {
@@ -26,7 +27,7 @@ export default function Wallet({ onAdd }: { onAdd?: () => void }) {
   const front = cards.find((c) => c.id === picked) ?? cards[cards.length - 1];
   const stack = [...cards.filter((c) => c !== front), front];
   const spent = sum(
-    expenses.filter((e) => e.cardId === front.id).map((e) => e.price),
+    monthExpenses.filter((e) => e.cardId === front.id).map((e) => e.price),
   );
 
   return (
@@ -50,7 +51,9 @@ export default function Wallet({ onAdd }: { onAdd?: () => void }) {
         ))}
       </ul>
       <p aria-live="polite" className="mt-4 flex justify-between gap-4">
-        <span className="text-muted">On {front.name} this month</span>
+        <span className="text-muted">
+          On {front.name} {isCurrent ? "this month" : `in ${monthName(month)}`}
+        </span>
         <strong className="tabular-nums">{money(spent)}</strong>
       </p>
     </div>

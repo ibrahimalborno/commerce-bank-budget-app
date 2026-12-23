@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { sample } from "../data/budget";
+import { wholeMonth } from "../data/sample";
 import CardFace from "./CardFace";
+
+const { cards } = wholeMonth("2026-01");
 
 /** A form beside a fan of sample cards. */
 export default function AuthShell({
@@ -21,7 +23,7 @@ export default function AuthShell({
         className="bg-panel hidden place-content-center overflow-hidden rounded-3xl p-10 lg:grid"
       >
         <div className="w-80 -rotate-6">
-          {sample.cards.map((card, i) => (
+          {cards.map((card, i) => (
             <div key={card.id} className={i ? "relative -mt-[38%]" : ""}>
               <CardFace card={card} />
             </div>

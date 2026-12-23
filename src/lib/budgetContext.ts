@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { BudgetData } from "../data/budget";
 import type { summarize } from "./summary";
+import type { SaveState, StoreMode } from "./useBudgetStore";
 
 export const themes = {
   green: { label: "Green", colors: ["#0c6b45", "#d8f0df"] },
@@ -17,13 +18,21 @@ export interface Preferences {
 }
 
 export interface Budget extends BudgetData, ReturnType<typeof summarize> {
+  mode: StoreMode;
+  today: string;
+  /** The month on screen, as YYYY-MM. */
+  month: string;
+  setMonth: (month: string) => void;
   prefs: Preferences;
   setPrefs: (change: Partial<Preferences>) => void;
   /** Changes the data. With a message, the change can be undone. */
   update: (change: Partial<BudgetData>, message?: string) => void;
-  notice: string | null;
+  notice: { message: string; canUndo: boolean } | null;
   undo: () => void;
   dismissNotice: () => void;
+  saveState: SaveState;
+  /** Saves any changes right away. Resolves to whether they are saved. */
+  flush: () => Promise<boolean>;
 }
 
 export const BudgetContext = createContext<Budget | null>(null);

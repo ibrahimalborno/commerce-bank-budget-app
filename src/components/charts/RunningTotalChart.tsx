@@ -8,8 +8,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { daysInMonth, month } from "../../data/budget";
 import { useBudget } from "../../lib/budgetContext";
+import { daysIn, monthName, monthShort } from "../../lib/dates";
 import { dollars } from "../../lib/format";
 import ChartTooltip from "./ChartTooltip";
 
@@ -19,7 +19,7 @@ const STEP = 2000; // dollars between lines on the scale
 
 /** How this month's spending built up, against the budget. */
 export default function RunningTotalChart() {
-  const { runningTotal, budgetLimit, spent } = useBudget();
+  const { month, runningTotal, budgetLimit, spent } = useBudget();
   const steps = Math.floor(Math.max(budgetLimit, spent) / STEP) + 1;
   return (
     <ResponsiveContainer width="100%" height={250}>
@@ -31,9 +31,9 @@ export default function RunningTotalChart() {
         <XAxis
           dataKey="day"
           type="number"
-          domain={[1, daysInMonth]}
-          ticks={[1, 10, 20, daysInMonth]}
-          tickFormatter={(day) => `${month.slice(0, 3)} ${day}`}
+          domain={[1, daysIn(month)]}
+          ticks={[1, 10, 20, daysIn(month)]}
+          tickFormatter={(day) => `${monthShort(month)} ${day}`}
           tickLine={false}
           axisLine={false}
           tick={tick}
@@ -49,7 +49,9 @@ export default function RunningTotalChart() {
           tick={tick}
         />
         <Tooltip
-          content={<ChartTooltip title={(day) => `${month} ${day}`} />}
+          content={
+            <ChartTooltip title={(day) => `${monthName(month)} ${day}`} />
+          }
           cursor={{ stroke: "var(--color-edge)" }}
         />
         <ReferenceLine

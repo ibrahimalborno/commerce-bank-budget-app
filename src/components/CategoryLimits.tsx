@@ -15,7 +15,11 @@ export default function CategoryLimits({ editable }: { editable?: boolean }) {
             <div className="mb-1.5 flex items-center justify-between gap-3">
               <span className="font-semibold">{category}</span>
               <span className="text-right text-sm whitespace-nowrap">
-                {over > 0 ? (
+                {limit === 0 ? (
+                  <span className="text-muted">
+                    {dollars(amount)} spent, no limit
+                  </span>
+                ) : over > 0 ? (
                   <strong className="text-alert">{dollars(over)} over</strong>
                 ) : (
                   <span className="text-muted">
@@ -47,7 +51,7 @@ export default function CategoryLimits({ editable }: { editable?: boolean }) {
             <Meter
               label={`${category} limit used`}
               value={amount}
-              max={limit}
+              max={limit || amount || 1}
               color={categoryColor[category]}
             />
           </li>

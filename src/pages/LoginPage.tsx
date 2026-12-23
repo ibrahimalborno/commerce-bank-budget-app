@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AxiosAPI from "../AxiosAPI";
 import AuthShell from "../components/AuthShell";
 import { saveSession } from "../lib/session";
@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -36,6 +37,11 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Welcome back">
+      {state?.expired && (
+        <p className="bg-soft mb-5 rounded-xl px-4 py-3 font-medium">
+          You were signed out. Log in to carry on.
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="email" className="field-label">

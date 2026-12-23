@@ -3,19 +3,22 @@ import { LuPlus } from "react-icons/lu";
 import AddCard from "../components/AddCard";
 import CardFace from "../components/CardFace";
 import DayList from "../components/DayList";
+import MonthPicker from "../components/MonthPicker";
 import PageTop from "../components/PageTop";
 import type { PayCard } from "../data/budget";
 import { useBudget } from "../lib/budgetContext";
+import { monthName } from "../lib/dates";
 import { money } from "../lib/format";
 import { sum } from "../lib/summary";
 
 export default function Cards() {
-  const { cards, expenses, update } = useBudget();
+  const { cards, expenses, isCurrent, month, monthExpenses, update } =
+    useBudget();
   const [adding, setAdding] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const card = cards.find((c) => c.id === picked) ?? cards[0];
   const rows = card
-    ? expenses.filter((e) => e.cardId === card.id).reverse()
+    ? monthExpenses.filter((e) => e.cardId === card.id).reverse()
     : [];
 
   const remove = (gone: PayCard) =>
@@ -35,14 +38,17 @@ export default function Cards() {
       <PageTop
         title="Cards"
         action={
-          <button
-            type="button"
-            className="btn btn-soft"
-            onClick={() => setAdding(true)}
-          >
-            <LuPlus size={20} aria-hidden />
-            Add card
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <MonthPicker />
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={() => setAdding(true)}
+            >
+              <LuPlus size={20} aria-hidden />
+              Add card
+            </button>
+          </div>
         }
       >
         Add the cards you pay with to see what goes on each one.
@@ -81,7 +87,8 @@ export default function Cards() {
               <h2 className="text-xl">{card.name}</h2>
               <p className="text-muted mt-1">
                 {money(sum(rows.map((e) => e.price)))} on {rows.length}{" "}
-                {rows.length === 1 ? "purchase" : "purchases"} this month
+                {rows.length === 1 ? "purchase" : "purchases"}{" "}
+                {isCurrent ? "this month" : `in ${monthName(month)}`}
               </p>
             </div>
             <button
@@ -96,7 +103,10 @@ export default function Cards() {
             <DayList expenses={rows} />
           ) : (
             <p className="text-muted">
-              Nothing on this card yet. Pick it when you add a purchase.
+              Nothing on this card{" "}
+              {isCurrent
+                ? "yet. Pick it when you add a purchase."
+                : "that month."}
             </p>
           )}
         </section>

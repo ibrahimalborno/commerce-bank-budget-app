@@ -5,6 +5,7 @@ import {
   useState,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
 import AxiosAPI from "../AxiosAPI";
 import { states } from "../data/states";
 import { saveSession } from "../lib/session";
@@ -54,6 +55,7 @@ export default function SignUpForm() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (step === 1) {
+      setError("");
       setStep(2);
       return;
     }
@@ -68,8 +70,12 @@ export default function SignUpForm() {
       navigate("/overview");
     } catch (err) {
       console.error("Registration failed:", err);
+      const taken = isAxiosError(err) && err.response?.status === 409;
+      if (taken) setStep(1);
       setError(
-        "We couldn't create your account. Please try again in a moment.",
+        taken
+          ? "There's already an account with that email. Log in instead."
+          : "We couldn't create your account. Please try again in a moment.",
       );
       setLoading(false);
     }
@@ -103,9 +109,10 @@ export default function SignUpForm() {
           />
           <Field
             {...bind("password")}
-            label="Password"
+            label="Password (8 characters or more)"
             type="password"
             autoComplete="new-password"
+            minLength={8}
             required
           />
           <Field
@@ -115,6 +122,11 @@ export default function SignUpForm() {
             autoComplete="tel"
             required
           />
+          {error && (
+            <p role="alert" className="text-alert font-bold">
+              {error}
+            </p>
+          )}
           <button type="submit" className="btn btn-brand w-full">
             Next
           </button>
