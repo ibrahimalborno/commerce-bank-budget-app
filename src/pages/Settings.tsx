@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import PageTop from "../components/PageTop";
 import ThemePicker from "../components/ThemePicker";
-import { sample } from "../data/budget";
+import { emptyBudget } from "../data/budget";
+import { makeSample } from "../data/sample";
 import { useBudget } from "../lib/budgetContext";
 import { getUser } from "../lib/session";
 
@@ -40,13 +41,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function Settings() {
-  const { prefs, setPrefs, update } = useBudget();
+  const { mode, prefs, setPrefs, today, update } = useBudget();
   const user = getUser();
 
   return (
     <>
       <PageTop title="Settings">
-        Changes save as you make them, in this browser only.
+        These choices are kept in this browser.
       </PageTop>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Section title="You">
@@ -92,14 +93,20 @@ export default function Settings() {
             </Link>
           </div>
           <p className="text-muted mt-6 mb-3">
-            Put back the sample cards, purchases, bills and goals.
+            {mode === "account"
+              ? "Start over with an empty budget. You can undo it right after."
+              : "Put back the sample cards, purchases, bills and goals."}
           </p>
           <button
             type="button"
             className="btn btn-line"
-            onClick={() => update(sample, "Sample data restored")}
+            onClick={() =>
+              mode === "account"
+                ? update(emptyBudget, "Budget cleared")
+                : update(makeSample(today), "Sample data restored")
+            }
           >
-            Restore sample data
+            {mode === "account" ? "Clear my budget" : "Restore sample data"}
           </button>
         </Section>
       </div>

@@ -2,9 +2,10 @@ import CategoryTrends from "../components/charts/CategoryTrends";
 import MonthsChart from "../components/charts/MonthsChart";
 import RunningTotalChart from "../components/charts/RunningTotalChart";
 import SpendingCalendar from "../components/charts/SpendingCalendar";
+import MonthPicker from "../components/MonthPicker";
 import PageTop from "../components/PageTop";
-import { month, previousMonth } from "../data/budget";
 import { useBudget } from "../lib/budgetContext";
+import { monthName, monthShort, shiftMonth } from "../lib/dates";
 import { dollars, money, percent } from "../lib/format";
 
 function change(amount: number, previous: number) {
@@ -14,7 +15,8 @@ function change(amount: number, previous: number) {
 }
 
 export default function Trends() {
-  const { byCategory, spent, previousSpent } = useBudget();
+  const { byCategory, month, spent, previousSpent } = useBudget();
+  const before = shiftMonth(month, -1);
   const top = byCategory.reduce((a, b) =>
     b.amount - b.previous > a.amount - a.previous ? b : a,
   );
@@ -22,14 +24,14 @@ export default function Trends() {
 
   return (
     <>
-      <PageTop title="Trends">
+      <PageTop title="Trends" action={<MonthPicker />}>
         {rise >= 1
-          ? `${top.category} rose the most: ${dollars(rise)} more than in ${previousMonth}.`
-          : `Nothing is higher than in ${previousMonth}.`}
+          ? `${top.category} rose the most: ${dollars(rise)} more than in ${monthName(before)}.`
+          : `Nothing is higher than in ${monthName(before)}.`}
       </PageTop>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card">
-          <h2 className="mb-5 text-xl">How {month} added up</h2>
+          <h2 className="mb-5 text-xl">How {monthName(month)} added up</h2>
           <RunningTotalChart />
         </section>
         <section className="card">
@@ -38,7 +40,7 @@ export default function Trends() {
         </section>
         <section className="card lg:col-span-2">
           <h2 className="mb-5 text-xl">Day by day</h2>
-          <SpendingCalendar />
+          <SpendingCalendar key={month} />
         </section>
         <section className="card lg:col-span-2">
           <h2 className="mb-6 text-xl">Each category</h2>
@@ -52,7 +54,7 @@ export default function Trends() {
                 <th className="py-3 text-left">Category</th>
                 <th>Amount</th>
                 <th>Share</th>
-                <th>vs {previousMonth.slice(0, 3)}</th>
+                <th>vs {monthShort(before)}</th>
               </tr>
             </thead>
             <tbody className="divide-line divide-y">

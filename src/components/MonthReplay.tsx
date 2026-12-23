@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { LuPause, LuPlay, LuRotateCcw } from "react-icons/lu";
-import { categories, categoryColor, sample } from "../data/budget";
+import { categories, categoryColor } from "../data/budget";
+import { wholeMonth } from "../data/sample";
+import { monthOf, shiftMonth, todayIso } from "../lib/dates";
 import { dollars, longDate, money } from "../lib/format";
 import { sum } from "../lib/summary";
 import CardFace from "./CardFace";
 import CategoryIcon from "./CategoryIcon";
 
-const { expenses, cards, budgetLimit } = sample;
+const { expenses, cards, budgetLimit } = wholeMonth(
+  shiftMonth(monthOf(todayIso()), -1),
+);
 const PACE = 750; // milliseconds between purchases
 const GAP = 0.004; // of the ring, between slices
 const tilt = ["-rotate-14", "-rotate-5", "rotate-4"];

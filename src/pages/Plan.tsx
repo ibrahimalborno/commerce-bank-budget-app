@@ -1,16 +1,30 @@
 import { type FormEvent, useState } from "react";
+import { LuPlus } from "react-icons/lu";
+import BillForm from "../components/BillForm";
 import Bills from "../components/Bills";
 import CategoryLimits from "../components/CategoryLimits";
 import Goals from "../components/Goals";
+import MonthPicker from "../components/MonthPicker";
 import PageTop from "../components/PageTop";
-import { month } from "../data/budget";
 import { useBudget } from "../lib/budgetContext";
+import { monthName } from "../lib/dates";
 import { dollars } from "../lib/format";
 import { sum } from "../lib/summary";
 
 export default function Plan() {
-  const { budgetLimit, limits, goals, saved, billsDue, update } = useBudget();
+  const {
+    budgetLimit,
+    limits,
+    goals,
+    isCurrent,
+    month,
+    monthBills,
+    saved,
+    billsDue,
+    update,
+  } = useBudget();
   const [name, setName] = useState("");
+  const [addingBill, setAddingBill] = useState(false);
   const [target, setTarget] = useState("");
   const spare = budgetLimit - sum(Object.values(limits));
 
@@ -42,7 +56,9 @@ export default function Plan() {
 
   return (
     <>
-      <PageTop title="Plan">Your budget, bills and goals.</PageTop>
+      <PageTop title="Plan" action={<MonthPicker />}>
+        Your budget, bills and goals.
+      </PageTop>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <section className="card">
           <label htmlFor="budget" className="text-xl font-bold">
@@ -73,13 +89,27 @@ export default function Plan() {
 
         <div className="grid gap-4">
           <section className="card">
-            <h2 className="text-xl">Bills in {month}</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl">Bills in {monthName(month)}</h2>
+              {isCurrent && (
+                <button
+                  type="button"
+                  className="btn btn-soft px-4 text-sm"
+                  onClick={() => setAddingBill(true)}
+                >
+                  <LuPlus size={18} aria-hidden />
+                  Add bill
+                </button>
+              )}
+            </div>
             <p className="text-muted mt-1 mb-2">
               {billsDue > 0
                 ? `${dollars(billsDue)} still to pay. Tick one off when it's paid.`
-                : "All paid."}
+                : monthBills.length && monthBills.every((b) => b.paid)
+                  ? "All paid."
+                  : ""}
             </p>
-            <Bills />
+            <Bills editable />
           </section>
           <section className="card">
             <h2 className="text-xl">Goals</h2>
@@ -129,6 +159,7 @@ export default function Plan() {
           </section>
         </div>
       </div>
+      {addingBill && <BillForm onClose={() => setAddingBill(false)} />}
     </>
   );
 }

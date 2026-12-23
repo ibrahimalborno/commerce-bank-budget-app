@@ -1,17 +1,20 @@
-import { categoryColor, previousMonth } from "../../data/budget";
+import { categoryColor } from "../../data/budget";
 import { useBudget } from "../../lib/budgetContext";
+import { monthName, shiftMonth } from "../../lib/dates";
 import { dollars } from "../../lib/format";
 
-function changeText(amount: number, previous: number) {
+function changeText(amount: number, previous: number, before: string) {
   const diff = Math.round(amount - previous);
-  if (diff === 0) return `Same as ${previousMonth}`;
-  return `${dollars(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than ${previousMonth}`;
+  if (diff === 0) return `Same as ${before}`;
+  return `${dollars(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than ${before}`;
 }
 
 /** Six months of each category, all on the same scale. */
 export default function CategoryTrends() {
-  const { byCategory, months } = useBudget();
+  const { byCategory, month, months } = useBudget();
+  const before = monthName(shiftMonth(month, -1));
   const max = Math.max(
+    1,
     ...months.flatMap((m) => byCategory.map((c) => m[c.category])),
   );
   return (
@@ -23,7 +26,7 @@ export default function CategoryTrends() {
             {dollars(c.amount)}
           </p>
           <p className="text-muted text-sm">
-            {changeText(c.amount, c.previous)}
+            {changeText(c.amount, c.previous, before)}
           </p>
           <ol className="border-edge mt-3 flex h-24 items-end gap-2 border-b">
             {months.map((m, i) => (

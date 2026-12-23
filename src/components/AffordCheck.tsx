@@ -11,7 +11,7 @@ export default function AffordCheck() {
 
   return (
     <>
-      <h2 className="text-xl">Can I afford it?</h2>
+      <h2 className="text-3xl">Can I afford it?</h2>
       <label htmlFor="afford" className="text-muted mt-1.5 mb-3 block">
         Type a price before you buy.
       </label>

@@ -6,11 +6,13 @@ import PieChart, { type Slice } from "./charts/PieChart";
 
 /** The month's spending as a pie, split by category or by card. */
 export default function SpendingPie() {
-  const { byCategory, cards, expenses } = useBudget();
+  const { byCategory, cards, monthExpenses } = useBudget();
   const [view, setView] = useState<"category" | "card">("category");
 
   const paidWith = (ids: (string | null)[]) =>
-    sum(expenses.filter((e) => ids.includes(e.cardId)).map((e) => e.price));
+    sum(
+      monthExpenses.filter((e) => ids.includes(e.cardId)).map((e) => e.price),
+    );
 
   // There are six chart colors, so any cards past the sixth share one slice.
   const slices: Slice[] =

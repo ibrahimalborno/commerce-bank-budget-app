@@ -1,21 +1,21 @@
 import { useState } from "react";
-import { dayOf, daysInMonth, isoDay, month, today } from "../../data/budget";
 import { useBudget } from "../../lib/budgetContext";
+import { dateIn, daysIn, monthName } from "../../lib/dates";
 import { dollars, longDate, money } from "../../lib/format";
 import { sum } from "../../lib/summary";
 import DayList from "../DayList";
 
-const [year, monthNumber] = today.split("-").map(Number);
-const firstWeekday = new Date(year, monthNumber - 1, 1).getDay();
 // Uneven steps, so rent day doesn't wash out every other day.
 const steps = [0, 30, 75, 150];
 const strength = ["0%", "18%", "40%", "60%", "100%"];
 
 /** Each day is shaded by how much was spent. Pick one to see its purchases. */
 export default function SpendingCalendar() {
-  const { expenses } = useBudget();
-  const [picked, setPicked] = useState(today);
-  const rows = expenses.filter((e) => e.date === picked);
+  const { isCurrent, month, monthExpenses, today } = useBudget();
+  const [picked, setPicked] = useState(isCurrent ? today : dateIn(month, 1));
+  const [year, monthNumber] = month.split("-").map(Number);
+  const firstWeekday = new Date(year, monthNumber - 1, 1).getDay();
+  const rows = monthExpenses.filter((e) => e.date === picked);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
@@ -29,19 +29,19 @@ export default function SpendingCalendar() {
           ))}
         </div>
         <div className="grid grid-cols-7 gap-1.5">
-          {Array.from({ length: daysInMonth }, (_, i) => {
-            const date = isoDay(i + 1);
+          {Array.from({ length: daysIn(month) }, (_, i) => {
+            const date = dateIn(month, i + 1);
             const total = sum(
-              expenses.filter((e) => e.date === date).map((e) => e.price),
+              monthExpenses.filter((e) => e.date === date).map((e) => e.price),
             );
             const level = steps.filter((s) => total > s).length;
             return (
               <button
                 key={date}
                 type="button"
-                disabled={i + 1 > dayOf(today)}
+                disabled={date > today}
                 aria-pressed={picked === date}
-                aria-label={`${month} ${i + 1}, ${money(total)}`}
+                aria-label={`${monthName(month)} ${i + 1}, ${money(total)}`}
                 onClick={() => setPicked(date)}
                 className={`border-line aria-pressed:outline-ink flex h-13 flex-col items-center justify-center rounded-xl border text-sm leading-tight font-semibold outline-offset-1 disabled:cursor-default disabled:border-dashed disabled:opacity-50 aria-pressed:outline-3 sm:h-15 ${level > 3 ? "text-on-brand" : ""}`}
                 style={{

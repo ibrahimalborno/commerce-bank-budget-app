@@ -24,7 +24,8 @@ export default function SpendingExplorer({
   initialQuery = "",
   editable,
 }: SpendingExplorerProps) {
-  const { byCategory, cards, expenses, spent, update } = useBudget();
+  const { byCategory, cards, expenses, monthExpenses, spent, update } =
+    useBudget();
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<Category | "Everything">(
     "Everything",
@@ -43,7 +44,7 @@ export default function SpendingExplorer({
     );
 
   const q = query.trim().toLowerCase();
-  const rows = expenses
+  const rows = monthExpenses
     .filter((e) => category === "Everything" || e.category === category)
     .filter((e) => {
       const card = cards.find((c) => c.id === e.cardId);

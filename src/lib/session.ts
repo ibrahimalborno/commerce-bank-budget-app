@@ -1,26 +1,30 @@
 import { jwtDecode } from "jwt-decode";
-import AxiosAPI from "../AxiosAPI";
 
 export interface SessionUser {
   email?: string;
   user_id?: string;
   username?: string;
   full_name?: string;
+  exp?: number; // Seconds
 }
 
 /** Keeps the session across browser restarts only when `remember` is true. */
 export function saveSession(token: string, remember: boolean) {
+  signOut();
   const store = remember ? localStorage : sessionStorage;
   store.setItem("jwtToken", token);
-  store.setItem("user", JSON.stringify(jwtDecode<SessionUser>(token)));
-  AxiosAPI.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 }
 
+export const getToken = () =>
+  localStorage.getItem("jwtToken") ?? sessionStorage.getItem("jwtToken");
+
+/** The signed-in person, or null for a visitor or an expired session. */
 export function getUser(): SessionUser | null {
-  const stored = localStorage.getItem("user") || sessionStorage.getItem("user");
-  if (!stored) return null;
   try {
-    return JSON.parse(stored) as SessionUser;
+    const token = getToken();
+    if (!token) return null;
+    const user = jwtDecode<SessionUser>(token);
+    return user.exp && user.exp * 1000 < Date.now() ? null : user;
   } catch {
     return null;
   }
@@ -29,7 +33,6 @@ export function getUser(): SessionUser | null {
 export function signOut() {
   for (const store of [localStorage, sessionStorage]) {
     store.removeItem("jwtToken");
-    store.removeItem("user");
+    store.removeItem("user"); // Left over from earlier versions
   }
-  delete AxiosAPI.defaults.headers.common["Authorization"];
 }

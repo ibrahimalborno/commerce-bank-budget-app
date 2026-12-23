@@ -4,7 +4,6 @@ import {
   LuChartColumn,
   LuCreditCard,
   LuLayoutDashboard,
-  LuMessageCircle,
   LuPlus,
   LuReceipt,
   LuSearch,
@@ -29,12 +28,11 @@ const links = [
   { to: "/cards", label: "Cards", Icon: LuCreditCard },
   { to: "/plan", label: "Plan", Icon: LuTarget },
   { to: "/trends", label: "Trends", Icon: LuChartColumn },
-  { to: "/coach", label: "Coach", Icon: LuMessageCircle },
 ];
 
 export default function AppLayout() {
   const navigate = useNavigate();
-  const { prefs, notice, undo, dismissNotice } = useBudget();
+  const { prefs, notice, undo, dismissNotice, saveState, flush } = useBudget();
   const alerts = useAlerts();
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
@@ -47,7 +45,11 @@ export default function AppLayout() {
     setQuery("");
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    const saved = await flush();
+    if (!saved && !confirm("Sign out without saving your latest changes?")) {
+      return;
+    }
     signOut();
     navigate("/");
   };
@@ -66,7 +68,7 @@ export default function AppLayout() {
         </Link>
         <nav
           aria-label="App"
-          className="grid grid-cols-6 lg:block lg:space-y-1"
+          className="grid grid-cols-5 lg:block lg:space-y-1"
         >
           {links.map(({ to, label, Icon }) => (
             <NavLink
@@ -200,6 +202,21 @@ export default function AppLayout() {
         </div>
       </header>
 
+      {saveState === "failed" && (
+        <div
+          role="alert"
+          className="bg-alert text-surface mx-4 flex flex-wrap items-center justify-center gap-x-4 rounded-2xl px-5 py-1.5 sm:mx-6 lg:mx-8"
+        >
+          <span>Your latest changes aren't saved yet.</span>
+          <button
+            type="button"
+            onClick={flush}
+            className="min-h-11 font-bold underline underline-offset-4"
+          >
+            Try again
+          </button>
+        </div>
+      )}
       <main className="mx-auto max-w-7xl px-4 pt-2 pb-28 sm:px-6 lg:px-8 lg:pb-12">
         <Outlet />
       </main>
@@ -211,14 +228,16 @@ export default function AppLayout() {
       >
         {notice && (
           <div className="bg-ink text-canvas flex min-h-13 items-center gap-2 rounded-full pr-2 pl-5 shadow-lg">
-            <span className="font-medium">{notice}</span>
-            <button
-              type="button"
-              onClick={undo}
-              className="min-h-11 rounded-full px-3 font-bold underline underline-offset-4"
-            >
-              Undo
-            </button>
+            <span className="font-medium">{notice.message}</span>
+            {notice.canUndo && (
+              <button
+                type="button"
+                onClick={undo}
+                className="min-h-11 rounded-full px-3 font-bold underline underline-offset-4"
+              >
+                Undo
+              </button>
+            )}
             <button
               type="button"
               aria-label="Dismiss"
