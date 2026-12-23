@@ -36,7 +36,14 @@ createRoot(document.getElementById("root")!).render(
       <BrowserRouter>
         <Routes>
           <Route element={<SiteLayout />}>
-            <Route path="/" element={<Home />} />
+            <Route
+              path="/"
+              element={
+                <BudgetProvider demo>
+                  <Home />
+                </BudgetProvider>
+              }
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUp />} />
             <Route path="/about" element={<About />} />

@@ -15,15 +15,12 @@ const sorts = {
 type Sort = keyof typeof sorts;
 
 interface SpendingExplorerProps {
-  /** Caps how many purchases are listed, for a preview. */
-  limit?: number;
   initialQuery?: string;
   /** Lets purchases be removed. */
   editable?: boolean;
 }
 
 export default function SpendingExplorer({
-  limit = Infinity,
   initialQuery = "",
   editable,
 }: SpendingExplorerProps) {
@@ -131,15 +128,10 @@ export default function SpendingExplorer({
           </p>
         ) : (
           <DayList
-            expenses={rows.slice(0, limit)}
+            expenses={rows}
             onRemove={editable ? remove : undefined}
             grouped={sort === "newest" || sort === "oldest"}
           />
-        )}
-        {rows.length > limit && (
-          <p className="text-muted mt-6">
-            Showing {limit} of {rows.length}.
-          </p>
         )}
       </div>
     </div>

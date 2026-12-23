@@ -89,6 +89,9 @@
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
+  .text-on-panel :focus-visible {
+    outline-color: var(--color-on-panel);
+  }
   dialog::backdrop {
     background: rgb(10 25 20 / 0.55);
   }
@@ -136,4 +139,14 @@
   .text-link {
     @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-4;
   }
+}
+
+@keyframes arrive {
+  from {
+    transform: translateY(-1.5rem) scale(0.94);
+    opacity: 0;
+  }
+}
+.arrive {
+  animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

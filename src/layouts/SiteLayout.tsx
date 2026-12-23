@@ -6,8 +6,7 @@ import { getUser } from "../lib/session";
 
 const links = [
   { to: "/#cards", label: "Cards" },
-  { to: "/#spending", label: "Spending" },
-  { to: "/#trends", label: "Trends" },
+  { to: "/#plan", label: "Bills and goals" },
   { to: "/#coach", label: "Coach" },
   { to: "/about", label: "About" },
 ];
