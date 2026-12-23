@@ -1,19 +1,11 @@
 import CategoryTrends from "../components/charts/CategoryTrends";
+import MonthsChart from "../components/charts/MonthsChart";
 import RunningTotalChart from "../components/charts/RunningTotalChart";
+import SpendingCalendar from "../components/charts/SpendingCalendar";
 import PageTop from "../components/PageTop";
-import {
-  byCategory,
-  month,
-  previousMonth,
-  previousSpent,
-  spent,
-} from "../data/budget";
+import { month, previousMonth } from "../data/budget";
+import { useBudget } from "../lib/budgetContext";
 import { dollars, money, percent } from "../lib/format";
-
-const top = [...byCategory].sort(
-  (a, b) => b.amount - b.previous - (a.amount - a.previous),
-)[0];
-const rise = top.amount - top.previous;
 
 function change(amount: number, previous: number) {
   const diff = Math.round(amount - previous);
@@ -22,53 +14,51 @@ function change(amount: number, previous: number) {
 }
 
 export default function Trends() {
+  const { byCategory, spent, previousSpent } = useBudget();
+  const top = byCategory.reduce((a, b) =>
+    b.amount - b.previous > a.amount - a.previous ? b : a,
+  );
+  const rise = top.amount - top.previous;
+
   return (
     <>
-      <PageTop
-        title={
-          rise > 0
-            ? `${top.category} went up ${dollars(rise)}.`
-            : "Nothing went up."
-        }
-        sample
-      >
-        {month} compared with {previousMonth}.
+      <PageTop title="Trends">
+        {rise >= 1
+          ? `${top.category} rose the most: ${dollars(rise)} more than in ${previousMonth}.`
+          : `Nothing is higher than in ${previousMonth}.`}
       </PageTop>
-
-      <div className="slab paper">
-        <div className="wrap pt-14 pb-28 lg:pt-20 lg:pb-32">
-          <h2 className="mb-10 text-3xl sm:text-5xl">
-            Six months, six categories
-          </h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="card">
+          <h2 className="mb-5 text-xl">How {month} added up</h2>
+          <RunningTotalChart />
+        </section>
+        <section className="card">
+          <h2 className="mb-5 text-xl">Last six months</h2>
+          <MonthsChart />
+        </section>
+        <section className="card lg:col-span-2">
+          <h2 className="mb-5 text-xl">Day by day</h2>
+          <SpendingCalendar />
+        </section>
+        <section className="card lg:col-span-2">
+          <h2 className="mb-6 text-xl">Each category</h2>
           <CategoryTrends />
-        </div>
-      </div>
-
-      <div className="slab bg-signal text-ink">
-        <div className="wrap pt-14 pb-28 lg:pt-20 lg:pb-32">
-          <h2 className="mb-8 text-3xl sm:text-5xl">How {month} filled up</h2>
-          <div className="bg-paper rounded-[2rem] p-4 pt-6 sm:p-8">
-            <RunningTotalChart />
-          </div>
-        </div>
-      </div>
-
-      <div className="slab paper flex-1">
-        <div className="wrap pt-14 pb-32 lg:pt-20 lg:pb-24">
-          <h2 className="mb-6 text-3xl sm:text-5xl">The exact numbers</h2>
-          <table className="w-full text-right font-mono text-sm sm:text-lg">
-            <thead className="text-stone font-sans text-sm">
-              <tr className="border-ink border-b-2">
+        </section>
+        <section className="card lg:col-span-2">
+          <h2 className="mb-3 text-xl">The exact numbers</h2>
+          <table className="w-full text-right text-sm tabular-nums sm:text-base">
+            <thead className="text-muted text-sm">
+              <tr className="border-line border-b">
                 <th className="py-3 text-left">Category</th>
                 <th>Amount</th>
                 <th>Share</th>
-                <th>vs {previousMonth}</th>
+                <th>vs {previousMonth.slice(0, 3)}</th>
               </tr>
             </thead>
-            <tbody className="divide-paper-line divide-y">
+            <tbody className="divide-line divide-y">
               {byCategory.map((c) => (
                 <tr key={c.category}>
-                  <th scope="row" className="py-3.5 text-left font-sans">
+                  <th scope="row" className="py-3 text-left font-medium">
                     {c.category}
                   </th>
                   <td>{money(c.amount)}</td>
@@ -78,17 +68,17 @@ export default function Trends() {
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-ink border-t-2 font-bold">
-                <th scope="row" className="py-3.5 text-left font-sans">
+              <tr className="border-edge border-t font-bold">
+                <th scope="row" className="py-3 text-left">
                   Total
                 </th>
                 <td>{money(spent)}</td>
-                <td>100%</td>
+                <td>{spent ? "100%" : "0%"}</td>
                 <td>{change(spent, previousSpent)}</td>
               </tr>
             </tfoot>
           </table>
-        </div>
+        </section>
       </div>
     </>
   );

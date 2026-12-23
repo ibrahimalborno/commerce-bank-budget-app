@@ -83,7 +83,7 @@ export default function SignUpForm() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <p aria-live="polite" className="text-stone mb-5 font-bold">
+      <p aria-live="polite" className="text-muted mb-5 font-bold">
         Step {step} of 2: {step === 1 ? "you" : "your address"}
       </p>
       {step === 1 ? (
@@ -115,7 +115,7 @@ export default function SignUpForm() {
             autoComplete="tel"
             required
           />
-          <button type="submit" className="btn btn-ink w-full">
+          <button type="submit" className="btn btn-brand w-full">
             Next
           </button>
         </div>
@@ -171,7 +171,7 @@ export default function SignUpForm() {
             <input
               type="checkbox"
               required
-              className="accent-signal-deep size-5"
+              className="accent-brand size-5"
               checked={formData.terms}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, terms: e.target.checked }))
@@ -180,21 +180,21 @@ export default function SignUpForm() {
             I agree to the Terms of Service
           </label>
           {error && (
-            <p role="alert" className="font-bold text-[#b3331a]">
+            <p role="alert" className="text-alert font-bold">
               {error}
             </p>
           )}
           <div className="flex gap-2">
             <button
               type="button"
-              className="btn border-ink border-2"
+              className="btn btn-line"
               onClick={() => setStep(1)}
             >
               Back
             </button>
             <button
               type="submit"
-              className="btn btn-ink flex-1"
+              className="btn btn-brand flex-1"
               disabled={loading}
             >
               {loading ? "Creating account…" : "Create account"}

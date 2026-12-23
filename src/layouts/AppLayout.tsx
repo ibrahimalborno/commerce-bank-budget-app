@@ -1,33 +1,51 @@
+import { type FormEvent, useState } from "react";
 import {
-  LuBox,
+  LuBell,
   LuChartColumn,
-  LuLogOut,
+  LuCreditCard,
+  LuLayoutDashboard,
   LuMessageCircle,
+  LuPlus,
   LuReceipt,
+  LuSearch,
+  LuSettings,
+  LuTarget,
+  LuX,
 } from "react-icons/lu";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { appName } from "../brand";
+import AddPurchase from "../components/AddPurchase";
 import Logo from "../components/Logo";
+import Menu from "../components/Menu";
 import ScrollToTop from "../components/ScrollToTop";
+import ThemePicker from "../components/ThemePicker";
+import { useBudget } from "../lib/budgetContext";
 import { getUser, signOut } from "../lib/session";
+import { useAlerts } from "../lib/useAlerts";
 
 const links = [
-  { to: "/overview", label: "Overview", Icon: LuBox },
+  { to: "/overview", label: "Overview", Icon: LuLayoutDashboard },
   { to: "/spending", label: "Spending", Icon: LuReceipt },
+  { to: "/cards", label: "Cards", Icon: LuCreditCard },
+  { to: "/plan", label: "Plan", Icon: LuTarget },
   { to: "/trends", label: "Trends", Icon: LuChartColumn },
   { to: "/coach", label: "Coach", Icon: LuMessageCircle },
 ];
 
 export default function AppLayout() {
   const navigate = useNavigate();
+  const { prefs, notice, undo, dismissNotice } = useBudget();
+  const alerts = useAlerts();
+  const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState(false);
   const user = getUser();
-  const name = user?.full_name || user?.username || "Guest";
-  const initials = name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  const name = prefs.name || user?.full_name || user?.username || "Guest";
+
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    navigate(`/spending?q=${encodeURIComponent(query.trim())}`);
+    setQuery("");
+  };
 
   const handleSignOut = () => {
     signOut();
@@ -35,55 +53,183 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="min-h-dvh lg:pl-60">
       <ScrollToTop />
-      <header className="wrap flex h-20 items-center justify-between gap-4">
+      {/* Down the side on wide screens, along the bottom on small ones. */}
+      <aside className="bg-surface border-line fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-60 lg:border-t-0 lg:border-r lg:p-4">
         <Link
           to="/overview"
           aria-label={`${appName} overview`}
-          className="md:flex-1"
+          className="mb-6 hidden min-h-12 items-center px-2 lg:flex"
         >
           <Logo />
         </Link>
-        {/* A floating pill: at the top on wide screens, at the bottom on phones. */}
         <nav
           aria-label="App"
-          className="border-ink-line bg-ink fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 grid grid-cols-4 gap-1 rounded-full border p-1.5 md:static md:flex"
+          className="grid grid-cols-6 lg:block lg:space-y-1"
         >
           {links.map(({ to, label, Icon }) => (
             <NavLink
               key={to}
               to={to}
-              className="hover:bg-ink-2 aria-[current=page]:bg-signal aria-[current=page]:text-ink flex min-h-12 flex-col items-center justify-center rounded-full text-xs font-bold md:min-h-11 md:px-5 md:text-base"
+              className="text-muted hover:text-ink aria-[current=page]:text-ink lg:hover:bg-canvas lg:aria-[current=page]:bg-soft flex min-h-15 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base"
             >
-              <Icon size={20} aria-hidden className="md:hidden" />
-              {label}
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`rounded-full px-3 py-0.5 lg:bg-transparent lg:p-0 ${isActive ? "bg-soft" : ""}`}
+                  >
+                    <Icon size={20} aria-hidden />
+                  </span>
+                  {label}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
-        <div className="flex items-center justify-end gap-1 md:flex-1">
-          <NavLink
-            to="/settings"
-            aria-label={`Settings for ${name}`}
-            title="Settings"
-            className="bg-ink-2 border-ink-line aria-[current=page]:bg-signal aria-[current=page]:text-ink grid size-11 place-items-center rounded-full border font-bold hover:border-white"
+      </aside>
+
+      <header className="bg-canvas sticky top-0 z-20">
+        <div className="mx-auto flex h-18 max-w-7xl items-center gap-1.5 px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/overview"
+            aria-label={`${appName} overview`}
+            className="mr-auto lg:hidden"
           >
-            {initials}
-          </NavLink>
+            <Logo />
+          </Link>
+          <form
+            role="search"
+            onSubmit={handleSearch}
+            className="relative mr-auto hidden w-full max-w-sm lg:block"
+          >
+            <LuSearch
+              size={19}
+              aria-hidden
+              className="text-muted absolute top-3 left-4"
+            />
+            <input
+              type="search"
+              aria-label="Search purchases"
+              placeholder="Search purchases"
+              className="field min-h-11 rounded-full pl-11"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </form>
           <button
             type="button"
-            onClick={handleSignOut}
-            aria-label="Sign out"
-            title="Sign out"
-            className="hover:bg-ink-2 grid size-11 place-items-center rounded-full"
+            className="btn btn-brand max-sm:size-11 max-sm:p-0"
+            aria-label="Add purchase"
+            onClick={() => setAdding(true)}
           >
-            <LuLogOut size={20} aria-hidden />
+            <LuPlus size={20} aria-hidden />
+            <span className="max-sm:hidden">Add purchase</span>
           </button>
+          <Menu
+            label={`Alerts, ${alerts.length} new`}
+            icon={
+              <>
+                <LuBell size={21} aria-hidden />
+                {alerts.length > 0 && (
+                  <span className="bg-alert text-surface absolute top-0.5 right-0.5 grid size-5 place-items-center rounded-full text-xs font-bold">
+                    {alerts.length}
+                  </span>
+                )}
+              </>
+            }
+          >
+            {(close) => (
+              <>
+                <h2 className="mb-2 text-lg">Alerts</h2>
+                {alerts.length === 0 && (
+                  <p className="text-muted">Nothing needs your attention.</p>
+                )}
+                <ul className="divide-line divide-y">
+                  {alerts.map((a) => (
+                    <li key={a} className="py-2.5">
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  to="/plan"
+                  onClick={close}
+                  className="btn btn-soft mt-3 w-full"
+                >
+                  Open plan
+                </Link>
+              </>
+            )}
+          </Menu>
+          <Menu label="Settings" icon={<LuSettings size={21} aria-hidden />}>
+            {(close) => (
+              <>
+                <p className="text-lg font-bold">{name}</p>
+                <p className="text-muted mb-4 truncate text-sm">
+                  {user?.email ?? "Not signed in"}
+                </p>
+                <p className="field-label">Colors</p>
+                <ThemePicker />
+                <div className="border-line mt-4 border-t pt-2">
+                  {[
+                    { to: "/settings", label: "All settings" },
+                    { to: "/cards", label: "Manage cards" },
+                    { to: "/plan", label: "Change your budget" },
+                  ].map((l) => (
+                    <Link
+                      key={l.to}
+                      to={l.to}
+                      onClick={close}
+                      className="hover:bg-soft -mx-2 flex min-h-11 items-center rounded-xl px-2 font-semibold"
+                    >
+                      {l.label}
+                    </Link>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="hover:bg-soft -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center rounded-xl px-2 font-semibold"
+                  >
+                    {user ? "Sign out" : "Leave the app"}
+                  </button>
+                </div>
+              </>
+            )}
+          </Menu>
         </div>
       </header>
-      <main className="flex flex-1 flex-col">
+
+      <main className="mx-auto max-w-7xl px-4 pt-2 pb-28 sm:px-6 lg:px-8 lg:pb-12">
         <Outlet />
       </main>
+
+      {adding && <AddPurchase onClose={() => setAdding(false)} />}
+      <div
+        role="status"
+        className="fixed inset-x-4 bottom-20 z-30 flex justify-center lg:bottom-6 lg:left-64"
+      >
+        {notice && (
+          <div className="bg-ink text-canvas flex min-h-13 items-center gap-2 rounded-full pr-2 pl-5 shadow-lg">
+            <span className="font-medium">{notice}</span>
+            <button
+              type="button"
+              onClick={undo}
+              className="min-h-11 rounded-full px-3 font-bold underline underline-offset-4"
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              aria-label="Dismiss"
+              onClick={dismissNotice}
+              className="grid size-9 place-items-center rounded-full"
+            >
+              <LuX size={18} aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

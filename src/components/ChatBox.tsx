@@ -64,9 +64,9 @@ export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
   };
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+    <section className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <div className="min-w-0">
-        <h2 className="mb-3 text-lg tracking-normal">Good first questions</h2>
+        <h2 className="mb-3 text-base tracking-normal">Good first questions</h2>
         <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col">
           {suggestions.map((s) => (
             <button
@@ -74,21 +74,21 @@ export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
               type="button"
               disabled={loading}
               onClick={() => sendMessage(s)}
-              className="border-ink-line hover:bg-ink-2 min-h-14 shrink-0 rounded-2xl border px-4 py-2 text-left font-semibold disabled:opacity-50"
+              className="border-line bg-surface hover:bg-soft min-h-13 shrink-0 rounded-2xl border px-4 py-2 text-left font-semibold disabled:opacity-50"
             >
               {s}
             </button>
           ))}
         </div>
       </div>
-      <div className="bg-ink-2 flex h-[calc(100dvh-33rem)] min-h-72 min-w-0 flex-col rounded-[2rem] lg:h-[calc(100dvh-21rem)] lg:min-h-96">
+      <div className="bg-surface border-line flex h-[calc(100dvh-29rem)] min-h-72 min-w-0 flex-col rounded-3xl border lg:h-[calc(100dvh-16rem)] lg:min-h-96">
         <div
           ref={logRef}
           role="log"
           className="flex flex-1 flex-col gap-3 overflow-y-auto p-5 sm:p-7"
         >
           {messages.length === 0 && (
-            <p className="text-haze m-auto max-w-sm text-center text-lg">
+            <p className="text-muted m-auto max-w-sm text-center text-lg">
               Ask about budgeting, saving, banking or bonds. No question is too
               basic.
             </p>
@@ -98,20 +98,20 @@ export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
               key={i}
               className={`max-w-[88%] rounded-3xl px-5 py-3 whitespace-pre-wrap sm:max-w-[75%] ${
                 m.sender === "user"
-                  ? "bg-signal text-ink self-end"
+                  ? "bg-brand text-on-brand self-end"
                   : m.failed
-                    ? "border-coral text-coral self-start border"
-                    : "bg-paper text-ink self-start"
+                    ? "border-alert text-alert self-start border"
+                    : "bg-soft self-start"
               }`}
             >
               {m.text}
             </p>
           ))}
-          {loading && <p className="text-haze self-start">Thinking…</p>}
+          {loading && <p className="text-muted self-start">Thinking…</p>}
         </div>
         <form onSubmit={handleSubmit} className="flex gap-2 p-3 sm:p-5">
           <input
-            className="field field-dark !rounded-full"
+            className="field !rounded-full"
             aria-label="Your question"
             placeholder="Ask about money"
             value={input}
@@ -119,7 +119,7 @@ export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
           />
           <button
             type="submit"
-            className="btn btn-signal"
+            className="btn btn-brand min-h-12"
             disabled={loading || !input.trim()}
           >
             <LuArrowUp size={20} aria-hidden />

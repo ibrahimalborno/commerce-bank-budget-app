@@ -1,41 +1,84 @@
 @import "tailwindcss";
-@import "@fontsource-variable/hanken-grotesk/index.css";
-@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/figtree/index.css";
 
-@theme {
-  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", Arial, sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
+/* Static, so the variables that only charts use are kept in the build. */
+@theme static {
+  --font-sans: "Figtree Variable", Figtree, Arial, sans-serif;
 
-  --color-ink: #0f0c17;
-  --color-ink-2: #1c1829;
-  --color-ink-line: #3a3350;
-  --color-haze: #b9b2cc; /* secondary text on ink */
-  --color-paper: #faf8f5;
-  --color-paper-2: #efebe4;
-  --color-paper-line: #dcd6cb;
-  --color-stone: #575061; /* secondary text on paper */
-  --color-signal: #b69cff;
-  --color-signal-deep: #6a47e0;
-  --color-coral: #ff7a59;
-  --color-amber: #ffd08a;
+  --color-canvas: #f1f6f2;
+  --color-surface: #ffffff;
+  --color-ink: #14231c;
+  --color-muted: #54645b;
+  --color-line: #dbe5de;
+  --color-edge: #7d8c84; /* borders of form controls */
+  --color-brand: #0c6b45;
+  --color-on-brand: #ffffff;
+  --color-soft: #d8f0df;
+  --color-panel: #0c6b45;
+  --color-on-panel: #ffffff;
+  --color-panel-accent: #a5ebc3;
+  --color-alert: #b3331a;
+
+  /* Categories, in the order they sit next to each other in charts. */
+  --color-cat-1: #257de0;
+  --color-cat-2: #f47230;
+  --color-cat-3: #00b894;
+  --color-cat-4: #f2a600;
+  --color-cat-5: #ee7fac;
+  --color-cat-6: #6a4ce2;
+}
+
+/* The color choices in Settings. Green is the default above. */
+[data-theme="blue"] {
+  --color-canvas: #f6f3ee;
+  --color-ink: #171b2e;
+  --color-muted: #5b5d6b;
+  --color-line: #e5dfd5;
+  --color-edge: #86848c;
+  --color-brand: #2f55e8;
+  --color-soft: #dfe6ff;
+  --color-panel: #2f55e8;
+  --color-panel-accent: #ffc3b3;
+}
+[data-theme="navy"] {
+  color-scheme: dark;
+  --color-canvas: #0b2233;
+  --color-surface: #12304a;
+  --color-ink: #eef6f8;
+  --color-muted: #aac0cc;
+  --color-line: #2a4a63;
+  --color-edge: #7793a5;
+  --color-brand: #7ff0d2;
+  --color-on-brand: #0b2233;
+  --color-soft: #1d4d5f;
+  --color-panel: #7ff0d2;
+  --color-on-panel: #0b2233;
+  --color-panel-accent: #0b2233;
+  --color-alert: #ff9f8a;
+  --color-cat-1: #338ced;
+  --color-cat-2: #e76624;
+  --color-cat-3: #00a888;
+  --color-cat-4: #d28e05;
+  --color-cat-5: #e24d8b;
+  --color-cat-6: #9887ef;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 5rem;
   }
   body {
-    background: var(--color-ink);
-    color: #fff;
+    background: var(--color-canvas);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
   h1,
   h2,
   h3 {
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
     text-wrap: balance;
   }
   button,
@@ -43,11 +86,11 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-signal);
-    outline-offset: 3px;
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
   }
-  .paper :focus-visible {
-    outline-color: var(--color-signal-deep);
+  dialog::backdrop {
+    background: rgb(10 25 20 / 0.55);
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -66,54 +109,31 @@
   .wrap {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
-  /* Full-width section with rounded shoulders that overlaps the one above. */
-  .slab {
-    @apply relative -mt-8 rounded-t-[2rem] sm:-mt-12 sm:rounded-t-[3rem];
-  }
-  .paper {
-    @apply bg-paper text-ink;
-  }
-  .display {
-    @apply text-5xl leading-[0.92] tracking-[-0.06em] sm:text-7xl;
+  .card {
+    @apply bg-surface border-line min-w-0 rounded-3xl border p-5 sm:p-6;
   }
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-bold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45;
   }
-  .btn-signal {
-    @apply bg-signal text-ink hover:bg-white;
+  .btn-brand {
+    @apply bg-brand text-on-brand hover:brightness-90;
   }
-  .btn-ink {
-    @apply bg-ink hover:bg-signal-deep text-white;
+  .btn-soft {
+    @apply bg-soft text-ink hover:brightness-95;
   }
-  .btn-ghost {
-    @apply border-ink-line hover:bg-ink-2 border text-white;
+  .btn-line {
+    @apply border-edge hover:bg-soft border;
   }
-  .chip {
-    @apply border-ink-line inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-semibold transition-colors;
+  .icon-btn {
+    @apply hover:bg-soft relative grid size-11 shrink-0 place-items-center rounded-full;
   }
   .field {
-    @apply text-ink block min-h-12 w-full rounded-xl border border-[#8a8296] bg-white px-4 text-base placeholder:text-[#6f6879];
-  }
-  .field-dark {
-    @apply bg-ink-2 placeholder:text-haze border-[#7a7192] text-white;
+    @apply border-edge bg-surface text-ink placeholder:text-muted block min-h-12 w-full rounded-xl border px-4 text-base;
   }
   .field-label {
-    @apply mb-1.5 block text-sm font-bold;
-  }
-  .meta {
-    @apply font-mono text-sm;
+    @apply mb-1.5 block text-sm font-semibold;
   }
   .text-link {
-    @apply font-bold underline decoration-2 underline-offset-4 hover:decoration-4;
+    @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-4;
   }
-}
-
-@keyframes drop {
-  from {
-    transform: translateY(-50px);
-    opacity: 0;
-  }
-}
-.drop {
-  animation: drop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

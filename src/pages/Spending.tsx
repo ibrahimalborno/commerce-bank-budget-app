@@ -1,26 +1,22 @@
+import { useSearchParams } from "react-router-dom";
 import PageTop from "../components/PageTop";
 import SpendingExplorer from "../components/SpendingExplorer";
-import { expenses, month } from "../data/budget";
-
-const biggest = expenses.reduce(
-  (a, b) => (b.category !== "Rent" && b.price > a.price ? b : a),
-  {
-    ...expenses[0],
-    price: 0,
-  },
-);
+import { month } from "../data/budget";
+import { useBudget } from "../lib/budgetContext";
+import { money } from "../lib/format";
 
 export default function Spending() {
+  const { expenses, spent } = useBudget();
+  const [params] = useSearchParams();
+  const query = params.get("q") ?? "";
   return (
     <>
-      <PageTop title="Where it all went." sample>
-        {expenses.length} purchases in {month}. The biggest after rent was{" "}
-        {biggest.seller.toLowerCase()}.
+      <PageTop title="Spending">
+        {expenses.length} purchases in {month}, {money(spent)} in total.
       </PageTop>
-      <div className="slab paper flex-1">
-        <div className="wrap pt-12 pb-32 lg:pt-16 lg:pb-24">
-          <SpendingExplorer />
-        </div>
+      <div className="card">
+        {/* The key applies a new search from the top bar. */}
+        <SpendingExplorer key={query} initialQuery={query} editable />
       </div>
     </>
   );

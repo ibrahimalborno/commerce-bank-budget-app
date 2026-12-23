@@ -8,52 +8,59 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { budgetLimit, month, runningTotal } from "../../data/budget";
+import { daysInMonth, month } from "../../data/budget";
+import { useBudget } from "../../lib/budgetContext";
 import { dollars } from "../../lib/format";
 import ChartTooltip from "./ChartTooltip";
 
+const tick = { fill: "var(--color-muted)", fontSize: 13 };
+
+const STEP = 2000; // dollars between lines on the scale
+
 /** How this month's spending built up, against the budget. */
 export default function RunningTotalChart() {
+  const { runningTotal, budgetLimit, spent } = useBudget();
+  const steps = Math.floor(Math.max(budgetLimit, spent) / STEP) + 1;
   return (
-    <ResponsiveContainer width="100%" height={260}>
+    <ResponsiveContainer width="100%" height={250}>
       <AreaChart
         data={runningTotal}
-        margin={{ top: 12, right: 12, bottom: 0, left: 0 }}
+        margin={{ top: 12, right: 8, bottom: 0, left: 0 }}
       >
-        <CartesianGrid vertical={false} stroke="#dcd6cb" />
+        <CartesianGrid vertical={false} stroke="var(--color-line)" />
         <XAxis
           dataKey="day"
           type="number"
-          domain={[1, 30]}
-          ticks={[1, 10, 20, 30]}
+          domain={[1, daysInMonth]}
+          ticks={[1, 10, 20, daysInMonth]}
           tickFormatter={(day) => `${month.slice(0, 3)} ${day}`}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: "#575061", fontSize: 13 }}
-          padding={{ left: 14, right: 14 }}
+          tick={tick}
+          padding={{ left: 14, right: 20 }}
         />
         <YAxis
-          width={56}
-          domain={[0, 6000]}
-          ticks={[0, 2000, 4000, 6000]}
+          width={60}
+          domain={[0, steps * STEP]}
+          tickCount={Math.min(steps, 5) + 1}
           tickFormatter={dollars}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: "#575061", fontSize: 13 }}
+          tick={tick}
         />
         <Tooltip
           content={<ChartTooltip title={(day) => `${month} ${day}`} />}
-          cursor={{ stroke: "#8a8296" }}
+          cursor={{ stroke: "var(--color-edge)" }}
         />
         <ReferenceLine
           y={budgetLimit}
-          stroke="#575061"
+          stroke="var(--color-muted)"
           strokeWidth={1.5}
           strokeDasharray="6 4"
           label={{
-            value: `Ceiling ${dollars(budgetLimit)}`,
+            value: `Budget ${dollars(budgetLimit)}`,
             position: "insideBottomLeft",
-            fill: "#0f0c17",
+            fill: "var(--color-ink)",
             fontSize: 13,
             fontWeight: 600,
           }}
@@ -62,10 +69,10 @@ export default function RunningTotalChart() {
           type="stepAfter"
           dataKey="total"
           name="Spent so far"
-          stroke="var(--color-signal-deep)"
-          strokeWidth={2}
-          fill="var(--color-signal-deep)"
-          fillOpacity={0.1}
+          stroke="var(--color-brand)"
+          strokeWidth={2.5}
+          fill="var(--color-brand)"
+          fillOpacity={0.12}
           isAnimationActive={false}
         />
       </AreaChart>

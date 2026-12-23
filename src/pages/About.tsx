@@ -3,21 +3,21 @@ import { appName } from "../brand";
 export default function About() {
   return (
     <>
-      <div className="wrap pt-16 pb-24 lg:pb-32">
-        <h1 className="display max-w-4xl">
+      <div className="wrap pt-12 pb-14">
+        <h1 className="max-w-3xl text-5xl tracking-tight sm:text-6xl">
           Four students, two months, one budget.
         </h1>
-        <p className="text-haze mt-7 max-w-2xl text-xl">
+        <p className="text-muted mt-6 max-w-2xl text-xl">
           {appName} began as Mint Condition, a group project from a data science
           class at the University of Missouri–Kansas City. Commerce Bank oversaw
           the project.
         </p>
       </div>
-      <div className="slab paper flex-1">
-        <div className="wrap grid gap-14 py-16 pb-28 md:grid-cols-2 lg:py-24 lg:pb-36">
+      <div className="bg-surface flex-1">
+        <div className="wrap grid gap-14 py-14 md:grid-cols-2 lg:py-20">
           <section>
-            <h2 className="text-4xl">Who made it</h2>
-            <p className="text-stone mt-4 max-w-md text-lg">
+            <h2 className="text-3xl">Who made it</h2>
+            <p className="text-muted mt-4 max-w-md text-lg">
               A team of four built the first version in April and May 2025, from
               the interface to the database.
             </p>
@@ -29,8 +29,8 @@ export default function About() {
             </a>
           </section>
           <section>
-            <h2 className="text-4xl">Before you use it</h2>
-            <p className="text-stone mt-4 max-w-md text-lg">
+            <h2 className="text-3xl">Before you use it</h2>
+            <p className="text-muted mt-4 max-w-md text-lg">
               This is a class demo. Please don't enter real bank details or a
               password you use anywhere else.
             </p>

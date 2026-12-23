@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import BudgetRoom from "./BudgetRoom";
+import { sample } from "../data/budget";
+import CardFace from "./CardFace";
 
-/** Form on paper beside the room. */
+/** A form beside a fan of sample cards. */
 export default function AuthShell({
   title,
   children,
@@ -10,15 +11,22 @@ export default function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="wrap grid flex-1 items-center gap-12 pt-10 pb-24 lg:grid-cols-[1.1fr_1fr] lg:pb-28">
-      <div className="paper rounded-[2rem] p-7 sm:p-11">
-        <h1 className="mb-8 text-5xl tracking-[-0.06em] sm:text-6xl">
-          {title}
-        </h1>
+    <div className="wrap grid flex-1 items-stretch gap-6 pt-4 pb-16 lg:grid-cols-2">
+      <div className="card sm:p-10">
+        <h1 className="mb-7 text-4xl">{title}</h1>
         {children}
       </div>
-      <div aria-hidden className="hidden lg:block">
-        <BudgetRoom />
+      <div
+        aria-hidden
+        className="bg-panel hidden place-content-center overflow-hidden rounded-3xl p-10 lg:grid"
+      >
+        <div className="w-80 -rotate-6">
+          {sample.cards.map((card, i) => (
+            <div key={card.id} className={i ? "relative -mt-[38%]" : ""}>
+              <CardFace card={card} />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

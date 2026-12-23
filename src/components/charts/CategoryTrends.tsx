@@ -1,9 +1,6 @@
-import { byCategory, monthlyTotals, previousMonth } from "../../data/budget";
+import { categoryColor, previousMonth } from "../../data/budget";
+import { useBudget } from "../../lib/budgetContext";
 import { dollars } from "../../lib/format";
-
-const max = Math.max(
-  ...monthlyTotals.flatMap((m) => byCategory.map((c) => m[c.category])),
-);
 
 function changeText(amount: number, previous: number) {
   const diff = Math.round(amount - previous);
@@ -13,42 +10,48 @@ function changeText(amount: number, previous: number) {
 
 /** Six months of each category, all on the same scale. */
 export default function CategoryTrends() {
+  const { byCategory, months } = useBudget();
+  const max = Math.max(
+    ...months.flatMap((m) => byCategory.map((c) => m[c.category])),
+  );
   return (
-    <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
       {byCategory.map((c) => (
         <li key={c.category}>
-          <h3 className="text-xl">{c.category}</h3>
-          <p className="mt-2 text-4xl font-extrabold tracking-[-0.05em]">
+          <h3 className="text-base">{c.category}</h3>
+          <p className="mt-1 text-2xl font-bold tracking-tight">
             {dollars(c.amount)}
           </p>
-          <p className="text-stone mt-1">{changeText(c.amount, c.previous)}</p>
-          <ol className="border-ink mt-4 flex h-28 items-end gap-2 border-b-2">
-            {monthlyTotals.map((m, i) => {
-              const current = i === monthlyTotals.length - 1;
-              return (
-                <li
-                  key={m.month}
-                  tabIndex={0}
-                  aria-label={`${m.month} ${dollars(m[c.category])}`}
-                  className="group relative flex h-full flex-1 items-end justify-center"
-                >
-                  <span
-                    className={`w-full max-w-6 rounded-t ${current ? "bg-signal-deep" : "bg-[#c9c1d6] group-hover:bg-[#a89dbb]"}`}
-                    style={{ height: `${(m[c.category] / max) * 100}%` }}
-                  />
-                  <span className="bg-ink pointer-events-none absolute bottom-1 z-10 hidden rounded-md px-2 py-1 font-mono text-xs whitespace-nowrap text-white group-hover:block group-focus:block">
-                    {m.month} {dollars(m[c.category])}
-                  </span>
-                </li>
-              );
-            })}
+          <p className="text-muted text-sm">
+            {changeText(c.amount, c.previous)}
+          </p>
+          <ol className="border-edge mt-3 flex h-24 items-end gap-2 border-b">
+            {months.map((m, i) => (
+              <li
+                key={m.month}
+                tabIndex={0}
+                aria-label={`${m.month} ${dollars(m[c.category])}`}
+                className="group relative flex h-full flex-1 items-end justify-center"
+              >
+                <span
+                  className={`w-full max-w-6 rounded-t ${i === months.length - 1 ? "" : "opacity-40 group-hover:opacity-70"}`}
+                  style={{
+                    height: `${(m[c.category] / max) * 100}%`,
+                    background: categoryColor[c.category],
+                  }}
+                />
+                <span className="bg-ink text-surface pointer-events-none absolute bottom-1 z-10 hidden rounded-md px-2 py-1 text-xs whitespace-nowrap group-hover:block group-focus:block">
+                  {m.month} {dollars(m[c.category])}
+                </span>
+              </li>
+            ))}
           </ol>
           <p
             aria-hidden
-            className="text-stone mt-1.5 flex justify-between font-mono text-xs"
+            className="text-muted mt-1.5 flex justify-between text-xs"
           >
-            <span>{monthlyTotals[0].month}</span>
-            <span>{monthlyTotals[monthlyTotals.length - 1].month}</span>
+            <span>{months[0].month}</span>
+            <span>{months[months.length - 1].month}</span>
           </p>
         </li>
       ))}

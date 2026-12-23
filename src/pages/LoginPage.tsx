@@ -35,7 +35,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell title="Welcome back.">
+    <AuthShell title="Welcome back">
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="email" className="field-label">
@@ -68,18 +68,22 @@ export default function LoginPage() {
         <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
-            className="accent-signal-deep size-5"
+            className="accent-brand size-5"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
           />
           Remember me
         </label>
         {error && (
-          <p role="alert" className="font-bold text-[#b3331a]">
+          <p role="alert" className="text-alert font-bold">
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn-ink w-full" disabled={loading}>
+        <button
+          type="submit"
+          className="btn btn-brand w-full"
+          disabled={loading}
+        >
           {loading ? "Logging in…" : "Log in"}
         </button>
       </form>

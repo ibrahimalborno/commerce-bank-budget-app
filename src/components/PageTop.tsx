@@ -3,21 +3,17 @@ import type { ReactNode } from "react";
 interface PageTopProps {
   title: string;
   children?: ReactNode;
-  /** Marks pages whose numbers come from src/data/budget.ts. */
-  sample?: boolean;
+  action?: ReactNode;
 }
 
-/** Dark heading area. The page's paper slab overlaps its bottom edge. */
-export default function PageTop({ title, children, sample }: PageTopProps) {
+export default function PageTop({ title, children, action }: PageTopProps) {
   return (
-    <div className="wrap pt-8 pb-20 sm:pt-12 sm:pb-24">
-      <h1 className="display max-w-4xl">{title}</h1>
-      {children && (
-        <p className="text-haze mt-5 max-w-2xl text-lg sm:text-xl">
-          {children}
-        </p>
-      )}
-      {sample && <p className="meta text-haze mt-4">Sample data</p>}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-3xl sm:text-4xl">{title}</h1>
+        {children && <p className="text-muted mt-2 text-lg">{children}</p>}
+      </div>
+      {action}
     </div>
   );
 }
