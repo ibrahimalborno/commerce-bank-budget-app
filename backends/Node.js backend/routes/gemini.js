@@ -1,26 +1,31 @@
 const express = require("express");
-const fetch = require("node-fetch"); // or use global fetch if Node 18+
-require("dotenv").config();
 
 const router = express.Router();
 
+const geminiUrl = process.env.GEMINI_SERVICE_URL || "http://localhost:8080/gemini";
+
 router.post("/chat", async (req, res) => {
-  const prompt = req.body.prompt;
+  const prompt = req.body?.prompt;
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 2000) {
+    return res
+      .status(400)
+      .json({ message: "Ask a question of up to 2,000 characters." });
+  }
 
   try {
-    const response = await fetch("http://localhost:8080/gemini", {
+    const response = await fetch(geminiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt }),
     });
-
     const data = await response.json();
-    const reply = data.reply || "No response from Java service";
-    console.log("Java service returned:", data);
-    res.json({ response: reply });
+    if (!response.ok || !data.reply) {
+      throw new Error(data.error || `Gemini service: ${response.status}`);
+    }
+    res.json({ response: data.reply });
   } catch (error) {
-    console.error("Error calling Java service:", error);
-    res.status(500).json({ error: "Failed to call Java Gemini microservice" });
+    console.error("The coach couldn't answer:", error.message);
+    res.status(502).json({ message: "The coach couldn't answer." });
   }
 });
 

@@ -1,72 +1,61 @@
-const express = require("express");
 const bcrypt = require("bcrypt");
+const express = require("express");
 const { v4: uuidv4 } = require("uuid");
-const jwt = require("jsonwebtoken"); // ✅ Add this
 const db = require("../db");
+const { createToken } = require("../lib/session");
 
 const router = express.Router();
 
 router.post("/register", async (req, res) => {
-  const {
-    name,
-    email,
-    password,
-    login_source = "web",
-  } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({ error: "Email and password are required." });
+  const { name, email, password } = req.body || {};
+  if (![name, email, password].every((v) => typeof v === "string" && v.trim())) {
+    return res
+      .status(400)
+      .json({ message: "Name, email and password are required." });
+  }
+  if (password.length < 8) {
+    return res
+      .status(400)
+      .json({ message: "Use at least 8 characters for the password." });
   }
 
+  const user = {
+    user_id: uuidv4(),
+    full_name: name.trim(),
+    email: email.trim(),
+    // Usernames must be unique and names aren't, so use the email address.
+    username: email.trim(),
+  };
+
+  let connection;
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const userId = uuidv4();
-    const loginId = uuidv4();
-    const createdAt = new Date();
-
-    await db.execute(
-      `INSERT INTO users (id, full_name, email, created_at)
-       VALUES (?, ?, ?, ?)`,
-      [userId, name, email, createdAt]
+    connection = await db.getConnection();
+    // Both rows or neither, so a failure can't leave half an account.
+    await connection.beginTransaction();
+    await connection.execute(
+      "INSERT INTO users (id, full_name, email) VALUES (?, ?, ?)",
+      [user.user_id, user.full_name, user.email]
     );
-
-    const fields = ["id", "email", "password", "user_id", "created_at"];
-    const values = [loginId, email, hashedPassword, userId, createdAt];
-
-    if (name) {
-      fields.push("username");
-      values.push(name);
-    }
-
-    if (login_source) {
-      fields.push("login_source");
-      values.push(login_source);
-    }
-
-    const placeholders = fields.map(() => "?").join(", ");
-    const sql = `INSERT INTO logins (${fields.join(", ")}) VALUES (${placeholders})`;
-
-    await db.execute(sql, values);
-
-    // ✅ Generate a JWT token like on login
-    const token = jwt.sign(
-      {
-        email,
-        user_id: userId,
-        username: name,
-        full_name: name,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+    await connection.execute(
+      `INSERT INTO logins (id, email, username, password, login_source, user_id)
+       VALUES (?, ?, ?, ?, 'web', ?)`,
+      [uuidv4(), user.email, user.username, hashedPassword, user.user_id]
     );
-
-    res.status(201).json({ token }); // ✅ Send the token to the frontend
+    await connection.commit();
+    res.status(201).json({ token: createToken(user) });
   } catch (err) {
+    await connection?.rollback();
+    if (err.code === "ER_DUP_ENTRY") {
+      return res
+        .status(409)
+        .json({ message: "There's already an account with that email." });
+    }
     console.error("Registration error:", err);
-    res.status(500).json({ error: "Server error during registration" });
+    res.status(500).json({ message: "Server error during registration" });
+  } finally {
+    connection?.release();
   }
 });
 
 module.exports = router;
-// This code defines a registration route for a web application using Express.js. It handles user registration by hashing the password, storing user information in a MySQL database, and generating a JWT token for authentication. The token is sent back to the client upon successful registration.
-// The code uses bcrypt for password hashing, uuid for generating unique IDs, and mysql2 for database interactions. It also includes error handling for missing fields and server errors.
