@@ -1,20 +1,36 @@
-import React, { useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { LuArrowUp } from "react-icons/lu";
 
 interface Message {
   sender: "user" | "ai";
   text: string;
+  failed?: boolean;
 }
 
-const ChatBox: React.FC = () => {
+const suggestions = [
+  "How do I start a monthly budget?",
+  "What is the 50/30/20 rule?",
+  "How big should an emergency fund be?",
+  "How do savings bonds work?",
+];
+
+export default function ChatBox({ firstQuestion }: { firstQuestion?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(firstQuestion ?? "");
   const [loading, setLoading] = useState(false);
+  const logRef = useRef<HTMLDivElement>(null);
 
-  const sendMessage = async () => {
-    if (!input.trim()) return;
+  useEffect(() => {
+    if (messages.length > 0) {
+      logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+    }
+  }, [messages, loading]);
 
-    const userMsg: Message = { sender: "user", text: input };
-    setMessages((prev) => [...prev, userMsg]);
+  const sendMessage = async (text: string) => {
+    const prompt = text.trim();
+    if (!prompt || loading) return;
+
+    setMessages((prev) => [...prev, { sender: "user", text: prompt }]);
     setInput("");
     setLoading(true);
 
@@ -22,63 +38,95 @@ const ChatBox: React.FC = () => {
       const res = await fetch("http://localhost:5000/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: input }),
+        body: JSON.stringify({ prompt }),
       });
-
-      if (!res.ok) throw new Error("Failed to get response from Gemini API");
-
+      if (!res.ok) throw new Error(`Chat request failed: ${res.status}`);
       const data = await res.json();
-      const aiReply: Message = { sender: "ai", text: data.response };
-
-      setMessages((prev) => [...prev, aiReply]);
-    } catch (err) {
+      setMessages((prev) => [...prev, { sender: "ai", text: data.response }]);
+    } catch (error) {
+      console.error(error);
       setMessages((prev) => [
         ...prev,
-        { sender: "ai", text: "⚠️ Failed to reach Gemini API." },
+        {
+          sender: "ai",
+          text: "I couldn't connect just now. Please try your question again in a moment.",
+          failed: true,
+        },
       ]);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="mx-auto flex h-[80vh] max-h-190 w-full max-w-2xl flex-col rounded-xl bg-white p-4 shadow-lg">
-      <div className="mb-4 flex-1 space-y-3 overflow-y-auto">
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={`max-w-[75%] rounded-xl px-4 py-2 text-white ${
-              msg.sender === "user"
-                ? "self-end bg-blue-600"
-                : "self-start bg-gray-700"
-            }`}
-          >
-            {msg.text}
-          </div>
-        ))}
-        {loading && (
-          <div className="text-sm text-gray-500 italic">AI is typing...</div>
-        )}
-      </div>
-      <div className="flex gap-2">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          className="flex-1 rounded-lg border border-gray-300 px-4 py-2 focus:outline-none"
-          placeholder="Ask about budgeting or bonds..."
-          disabled={loading}
-        />
-        <button
-          onClick={sendMessage}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700 disabled:opacity-50"
-          disabled={loading}
-        >
-          Send
-        </button>
-      </div>
-    </div>
-  );
-};
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    sendMessage(input);
+  };
 
-export default ChatBox;
+  return (
+    <section className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="min-w-0">
+        <h2 className="mb-3 text-base tracking-normal">Good first questions</h2>
+        <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col">
+          {suggestions.map((s) => (
+            <button
+              key={s}
+              type="button"
+              disabled={loading}
+              onClick={() => sendMessage(s)}
+              className="border-line bg-surface hover:bg-soft min-h-13 shrink-0 rounded-2xl border px-4 py-2 text-left font-semibold disabled:opacity-50"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="bg-surface border-line flex h-[calc(100dvh-29rem)] min-h-72 min-w-0 flex-col rounded-3xl border lg:h-[calc(100dvh-16rem)] lg:min-h-96">
+        <div
+          ref={logRef}
+          role="log"
+          className="flex flex-1 flex-col gap-3 overflow-y-auto p-5 sm:p-7"
+        >
+          {messages.length === 0 && (
+            <p className="text-muted m-auto max-w-sm text-center text-lg">
+              Ask about budgeting, saving, banking or bonds. No question is too
+              basic.
+            </p>
+          )}
+          {messages.map((m, i) => (
+            <p
+              key={i}
+              className={`max-w-[88%] rounded-3xl px-5 py-3 whitespace-pre-wrap sm:max-w-[75%] ${
+                m.sender === "user"
+                  ? "bg-brand text-on-brand self-end"
+                  : m.failed
+                    ? "border-alert text-alert self-start border"
+                    : "bg-soft self-start"
+              }`}
+            >
+              {m.text}
+            </p>
+          ))}
+          {loading && <p className="text-muted self-start">Thinking…</p>}
+        </div>
+        <form onSubmit={handleSubmit} className="flex gap-2 p-3 sm:p-5">
+          <input
+            className="field !rounded-full"
+            aria-label="Your question"
+            placeholder="Ask about money"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="btn btn-brand min-h-12"
+            disabled={loading || !input.trim()}
+          >
+            <LuArrowUp size={20} aria-hidden />
+            Send
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}

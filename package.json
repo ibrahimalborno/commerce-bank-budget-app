@@ -1,5 +1,5 @@
 {
-  "name": "flowbite-react-template-vite",
+  "name": "headroom",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,19 +9,13 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "format": "prettier . --write",
-    "format:check": "prettier . --check",
-    "postinstall": "flowbite-react patch"
+    "format:check": "prettier . --check"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
     "axios": "^1.9.0",
     "chart.js": "^4.4.9",
     "chartjs": "^0.3.24",
-    "flowbite": "^3.1.2",
-    "flowbite-react": "^0.11.7",
-    "flowbite-react-template-vite": "file:",
-    "igniteui-react-charts": "^18.9.0",
-    "igniteui-react-core": "^18.9.0",
-    "igniteui-react-gauges": "^18.9.0",
     "jwt-decode": "^4.0.0",
     "react": "^19.1.0",
     "react-chartjs-2": "^5.3.0",
@@ -33,7 +27,6 @@
   "devDependencies": {
     "@eslint/js": "^9.24.0",
     "@tailwindcss/vite": "^4.1.4",
-    "@types/axios": "^0.9.36",
     "@types/chart.js": "^2.9.41",
     "@types/node": "^22.15.3",
     "@types/react": "^19.1.2",

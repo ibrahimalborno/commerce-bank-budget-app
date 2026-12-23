@@ -1,44 +1,72 @@
-// src/main.tsx
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import Home from "./pages/Home.tsx";
-import DashboardHome from "./pages/DashboardHome.tsx";
-import AITeacher from "./pages/AITeacher.tsx";
-import SpendingBreakdown from "./pages/SpendingBreakdown.tsx";
-import LoginPage from "./pages/LoginPage.tsx";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./index.css";
 
-import { NavbarHome } from "./components/NavbarHome.tsx";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import About from "./pages/About.tsx";
-import ServiceAI from "./pages/ServiceAI.tsx";
-import ServicesExpense from "./pages/SerivcesExpense.tsx";
-import ExpenseTablePage from "./pages/ExpenseTablePage.tsx";
-import FlowbiteChartsPage from "./pages/ServiceBudget.tsx";
-import { FooterHome } from "./components/FooterHome.tsx";
-import SettingsPage from "./pages/settings.tsx";
-import SignUp from "./pages/SignUp.tsx";
+import BudgetProvider from "./components/BudgetProvider";
+import AppLayout from "./layouts/AppLayout";
+import SiteLayout from "./layouts/SiteLayout";
+import About from "./pages/About";
+import Cards from "./pages/Cards";
+import Coach from "./pages/Coach";
+import Home from "./pages/Home";
+import LoginPage from "./pages/LoginPage";
+import NotFound from "./pages/NotFound";
+import Overview from "./pages/Overview";
+import Plan from "./pages/Plan";
+import Settings from "./pages/Settings";
+import SignUp from "./pages/SignUp";
+import Spending from "./pages/Spending";
+import Trends from "./pages/Trends";
+
+// Addresses from before the rename, so old links keep working.
+const moved = {
+  "/dashboard": "/overview",
+  "/expensetable": "/spending",
+  "/spending-breakdown": "/trends",
+  "/ai-teacher": "/coach",
+  "/servicesExpense": "/#spending",
+  "/ServiceBudget": "/#trends",
+  "/servicesAI": "/#coach",
+};
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Router>
-      <NavbarHome />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/spending-breakdown" element={<SpendingBreakdown />} />
-        <Route path="/dashboard" element={<DashboardHome />} />
-        <Route path="/ai-teacher" element={<AITeacher />} />
-        <Route path="/expensetable" element={<ExpenseTablePage />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/servicesAI" element={<ServiceAI />} />
-        <Route path="/servicesExpense" element={<ServicesExpense />} />
-        <Route path="/ServiceBudget" element={<FlowbiteChartsPage />} />
-        <Route path="*" element={<div>404 Not Found</div>} />
-       <Route path="/settings" element={<SettingsPage/>} />
-       <Route path="/signup" element={<SignUp/>} />
-      </Routes>
-      <FooterHome />
-    </Router>
-  </StrictMode>
+    <BudgetProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<SiteLayout />}>
+            <Route
+              path="/"
+              element={
+                <BudgetProvider demo>
+                  <Home />
+                </BudgetProvider>
+              }
+            />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignUp />} />
+            <Route path="/about" element={<About />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          <Route element={<AppLayout />}>
+            <Route path="/overview" element={<Overview />} />
+            <Route path="/spending" element={<Spending />} />
+            <Route path="/cards" element={<Cards />} />
+            <Route path="/plan" element={<Plan />} />
+            <Route path="/trends" element={<Trends />} />
+            <Route path="/coach" element={<Coach />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+          {Object.entries(moved).map(([from, to]) => (
+            <Route
+              key={from}
+              path={from}
+              element={<Navigate to={to} replace />}
+            />
+          ))}
+        </Routes>
+      </BrowserRouter>
+    </BudgetProvider>
+  </StrictMode>,
 );

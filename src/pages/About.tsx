@@ -1,35 +1,42 @@
-import React from 'react';
-import { Card } from 'flowbite-react';
+import { appName } from "../brand";
 
-const About: React.FC = () => {
-    return (
-        <div className="container mx-auto px-4 py-8">
-           
-            <div className="mb-12">
-                <h2 className="text-2xl font-semibold text-gray-800 mb-4">Meet the Team</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {Array.from({ length: 4 }).map((_, index) => (
-                        <Card key={index} className="text-center">
-                            <img
-                                src={`https://via.placeholder.com/150?text=Member+${index + 1}`}
-                                alt={`Team Member ${index + 1}`}
-                                className="rounded-full mx-auto mb-4 w-24 h-24"
-                            />
-                            <h3 className="text-lg font-semibold text-gray-800">Member {index + 1}</h3>
-                            <p className="text-gray-600">Role or Position</p>
-                        </Card>
-                    ))}
-                </div>
-            </div>
-
-            <div className="text-center">
-                <h2 className="text-2xl font-semibold text-gray-800 mb-4">Contact</h2>
-                <p className="text-gray-600">
-                    For support, email us at <a href="mailto:support@example.com" className="text-blue-600 hover:underline">support@example.com</a>.
-                </p>
-            </div>
+export default function About() {
+  return (
+    <>
+      <div className="wrap pt-12 pb-14">
+        <h1 className="max-w-3xl text-5xl tracking-tight sm:text-6xl">
+          Four students, two months, one budget.
+        </h1>
+        <p className="text-muted mt-6 max-w-2xl text-xl">
+          {appName} began as Mint Condition, a group project from a data science
+          class at the University of Missouri–Kansas City. Commerce Bank oversaw
+          the project.
+        </p>
+      </div>
+      <div className="bg-surface flex-1">
+        <div className="wrap grid gap-14 py-14 md:grid-cols-2 lg:py-20">
+          <section>
+            <h2 className="text-3xl">Who made it</h2>
+            <p className="text-muted mt-4 max-w-md text-lg">
+              A team of four built the first version in April and May 2025, from
+              the interface to the database.
+            </p>
+            <a
+              href="https://github.com/Dnewsum/UMKC_Budget_App"
+              className="text-link mt-5 inline-flex min-h-11 items-center"
+            >
+              See the team's original code
+            </a>
+          </section>
+          <section>
+            <h2 className="text-3xl">Before you use it</h2>
+            <p className="text-muted mt-4 max-w-md text-lg">
+              This is a class demo. Please don't enter real bank details or a
+              password you use anywhere else.
+            </p>
+          </section>
         </div>
-    );
-};
-
-export default About;
+      </div>
+    </>
+  );
+}

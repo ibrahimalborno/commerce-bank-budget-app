@@ -1,4 +1,7 @@
-# Commerce Bank App
+# Headroom
+
+> Built as **Mint Condition**, then renamed and redesigned in December 2026.
+> The coursework history below describes the original project.
 
 Budgeting web app built as a group project for a data science class at UMKC. Commerce Bank oversaw the project. Team project name: Mint Condition.
 
@@ -48,8 +51,8 @@ example data.
 
 | Category | Tools / Technologies |
 | -------- | -------------------- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, Flowbite React, React Router |
-| Charts | Chart.js, Recharts, Ignite UI charts and gauges |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
+| Charts | Recharts |
 | Node backend | Node.js, Express style routes, Axios API client |
 | Java backend | Java, Spring Boot, Maven, Gemini connection service |
 | Data | MySQL schema (MintConditionExampleDB.sql) |
