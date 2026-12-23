@@ -1,6 +1,6 @@
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import AddCard from "../components/AddCard";
 import AffordCheck from "../components/AffordCheck";
 import Bills from "../components/Bills";
@@ -39,19 +39,12 @@ function PanelTop({
 export default function Overview() {
   const budget = useBudget();
   const [addingCard, setAddingCard] = useState(false);
-  const [question, setQuestion] = useState("");
-  const navigate = useNavigate();
   const user = getUser();
   const name = budget.prefs.name || user?.full_name || user?.username;
   const { safe, spent, billsDue, budgetLimit, isCurrent } = budget;
   const month = monthName(budget.month);
   const width = (value: number) =>
     `${Math.min(100, (value / Math.max(budgetLimit, spent + billsDue, 1)) * 100)}%`;
-
-  const askCoach = (e: FormEvent) => {
-    e.preventDefault();
-    navigate("/coach", { state: { question } });
-  };
 
   return (
     <>
@@ -165,32 +158,17 @@ export default function Overview() {
           <CategoryLimits />
         </section>
 
-        <section className="card lg:col-span-7">
+        <section
+          className={`card ${isCurrent ? "lg:col-span-7" : "lg:col-span-12"}`}
+        >
           <PanelTop title="Last six months" to="/trends" link="See trends" />
           <MonthsChart />
         </section>
-        <div className="grid gap-4 lg:col-span-5">
-          {isCurrent && (
-            <section className="card">
-              <AffordCheck />
-            </section>
-          )}
-          <section className="bg-soft self-start rounded-3xl p-5 sm:p-6">
-            <h2 className="text-xl">Ask the coach</h2>
-            <form onSubmit={askCoach} className="mt-3 flex gap-2">
-              <input
-                className="field"
-                aria-label="Your question"
-                placeholder="How do I start saving?"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-              />
-              <button type="submit" className="btn btn-brand min-h-12">
-                Ask
-              </button>
-            </form>
+        {isCurrent && (
+          <section className="bg-soft flex flex-col justify-center rounded-3xl p-6 sm:p-8 lg:col-span-5">
+            <AffordCheck />
           </section>
-        </div>
+        )}
       </div>
       <p className="text-muted mt-6 text-sm">
         {budget.mode === "account" ? (

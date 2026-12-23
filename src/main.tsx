@@ -9,7 +9,6 @@ import AppLayout from "./layouts/AppLayout";
 import SiteLayout from "./layouts/SiteLayout";
 import About from "./pages/About";
 import Cards from "./pages/Cards";
-import Coach from "./pages/Coach";
 import Home from "./pages/Home";
 import LoginPage from "./pages/LoginPage";
 import NotFound from "./pages/NotFound";
@@ -25,10 +24,11 @@ const moved = {
   "/dashboard": "/overview",
   "/expensetable": "/spending",
   "/spending-breakdown": "/trends",
-  "/ai-teacher": "/coach",
+  "/ai-teacher": "/overview",
+  "/coach": "/overview",
   "/servicesExpense": "/#spending",
   "/ServiceBudget": "/#trends",
-  "/servicesAI": "/#coach",
+  "/servicesAI": "/",
 };
 
 applyTheme(loadPreferences());
@@ -63,7 +63,6 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/cards" element={<Cards />} />
           <Route path="/plan" element={<Plan />} />
           <Route path="/trends" element={<Trends />} />
-          <Route path="/coach" element={<Coach />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
         {Object.entries(moved).map(([from, to]) => (

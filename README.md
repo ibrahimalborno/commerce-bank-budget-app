@@ -20,7 +20,8 @@ Budgeting web app built as a group project for a data science class at UMKC. Com
 Completed coursework project (Spring 2025). Built April to May 2025.
 The team finished the Node.js build as the working version; a Spring
 Boot backend was also built and connected for part of the
-functionality, including the Gemini AI features.
+functionality, including Gemini AI features. The AI page was removed in
+December 2026 and is still in the Git history.
 
 ---
 
@@ -28,9 +29,8 @@ functionality, including the Gemini AI features.
 
 The app helps users track a budget: accounts are created with JWT based
 sign up and login, spending is shown against the budget with dashboard
-charts and a gauge that reacts to how much of the budget is used, and
-an AI page uses Google Gemini to answer questions about the user's
-budget.
+charts, and people can plan bills and goals, track their cards, and
+import purchases from a bank's CSV file.
 
 The frontend is a React and TypeScript single page app built with
 Vite. Two backends were built during the project: a Node.js backend
@@ -54,29 +54,27 @@ example data.
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
 | Charts | Recharts |
 | Node backend | Node.js, Express style routes, Axios API client |
-| Java backend | Java, Spring Boot, Maven, Gemini connection service |
+| Java backend | Java, Spring Boot, Maven |
 | Data | MySQL schema (MintConditionExampleDB.sql) |
-| Auth & AI | JWT authentication, Google Gemini |
+| Auth | JWT authentication |
 
 ## Architecture
 
 ```text
 React frontend (src/) ──► Node.js backend (backends/Node.js backend/) ──► Database
-                                    └──► Gemini service (backends/Java Backend/) ──► Gemini
 ```
 
 - `src/` holds the React app: pages, components, and the Axios API
   layer.
 - `backends/Node.js backend/` holds the Node backend, with db and
   routes folders.
-- `backends/Java Backend/` holds the Spring Boot backend and a
-  separate Gemini connection project.
+- `backends/Java Backend/` holds the Spring Boot backend.
 - `backends/MintConditionExampleDB.sql` is the example database
   schema.
 
 ## Run it locally
 
-You need Node.js 22 or later, MySQL 8, and Java 17 with Maven for the coach.
+You need Node.js 22 or later and MySQL 8.
 
 1. **Database:** create a database, then load
    `backends/MintConditionExampleDB.sql` into it. This replaces any tables
@@ -86,9 +84,6 @@ You need Node.js 22 or later, MySQL 8, and Java 17 with Maven for the coach.
    `.env` and fill it in. Then run `npm install` and `npm start`.
 3. **App:** in the main folder, run `npm install` and `npm run dev`, then
    open http://localhost:5173.
-4. **Coach (optional):** in `backends/Java Backend/java_gemini_connection/`,
-   copy `.env.example` to `.env` and add a Gemini key. Then run
-   `mvn spring-boot:run`.
 
 The app talks to the Node backend. The Spring Boot login service in
 `gs-spring-boot-main` is no longer used.
@@ -129,7 +124,7 @@ commerce-bank-budget-app/
 ├── src/          (React frontend: pages, components, API layer)
 ├── backends/
 │   ├── Node.js backend/   (Node backend: db, routes)
-│   ├── Java Backend/      (Spring Boot backend, Gemini connection)
+│   ├── Java Backend/      (Spring Boot backend)
 │   └── MintConditionExampleDB.sql
 ├── public/       (static assets and images)
 └── README.md

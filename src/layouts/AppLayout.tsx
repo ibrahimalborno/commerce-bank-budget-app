@@ -4,7 +4,6 @@ import {
   LuChartColumn,
   LuCreditCard,
   LuLayoutDashboard,
-  LuMessageCircle,
   LuPlus,
   LuReceipt,
   LuSearch,
@@ -29,7 +28,6 @@ const links = [
   { to: "/cards", label: "Cards", Icon: LuCreditCard },
   { to: "/plan", label: "Plan", Icon: LuTarget },
   { to: "/trends", label: "Trends", Icon: LuChartColumn },
-  { to: "/coach", label: "Coach", Icon: LuMessageCircle },
 ];
 
 export default function AppLayout() {
@@ -70,7 +68,7 @@ export default function AppLayout() {
         </Link>
         <nav
           aria-label="App"
-          className="grid grid-cols-6 lg:block lg:space-y-1"
+          className="grid grid-cols-5 lg:block lg:space-y-1"
         >
           {links.map(({ to, label, Icon }) => (
             <NavLink

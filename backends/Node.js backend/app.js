@@ -15,6 +15,5 @@ app.use(express.json({ limit: "5mb" }));
 app.use("/api", require("./routes/register"));
 app.use("/api", require("./routes/auth"));
 app.use("/api", require("./routes/budget"));
-app.use("/api", require("./routes/gemini"));
 
 module.exports = app;

@@ -4,9 +4,18 @@ import AddCard from "../components/AddCard";
 import AffordGame from "../components/AffordGame";
 import Bills from "../components/Bills";
 import MonthsChart from "../components/charts/MonthsChart";
+import CategoryIcon from "../components/CategoryIcon";
 import Goals from "../components/Goals";
 import MonthReplay from "../components/MonthReplay";
 import Wallet from "../components/Wallet";
+import type { Category } from "../data/budget";
+
+/** How names look in a bank's file, and where the import puts them. */
+const imported: [string, Category][] = [
+  ["HY-VEE KANSAS CITY MO", "Food"],
+  ["SHELL OIL 5744", "Transport"],
+  ["NETFLIX.COM", "Entertainment"],
+];
 
 export default function Home() {
   const [email, setEmail] = useState("");
@@ -98,29 +107,30 @@ export default function Home() {
             <MonthsChart />
           </div>
           <div
-            id="coach"
+            id="import"
             className="bg-panel text-on-panel flex flex-col justify-between gap-8 rounded-3xl p-6 sm:p-8 lg:col-span-5"
           >
             <div>
-              <h3 className="text-3xl">Ask the money coach</h3>
+              <h3 className="text-3xl">Skip the typing</h3>
               <p className="mt-3 text-lg">
-                Plain answers about budgeting and saving, from Google's Gemini.
+                Download a CSV file from your bank and drop in months of
+                purchases at once, already sorted.
               </p>
             </div>
-            <figure>
-              <div className="text-ink flex flex-col gap-2.5">
-                <p className="bg-soft max-w-[85%] self-end rounded-3xl px-5 py-3">
-                  What is the 50/30/20 rule?
-                </p>
-                <p className="bg-surface max-w-[92%] self-start rounded-3xl px-5 py-3">
-                  Half your pay for needs, 30% for wants, and 20% for savings
-                  and debt.
-                </p>
-              </div>
-              <figcaption className="mt-3 text-sm">
-                Example conversation
-              </figcaption>
-            </figure>
+            <ul className="text-ink space-y-2">
+              {imported.map(([bankName, category]) => (
+                <li
+                  key={bankName}
+                  className="bg-surface flex items-center gap-3 rounded-2xl p-2 pr-4"
+                >
+                  <CategoryIcon category={category} />
+                  <span className="min-w-0 flex-1 truncate text-sm">
+                    {bankName}
+                  </span>
+                  <span className="font-semibold">{category}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
