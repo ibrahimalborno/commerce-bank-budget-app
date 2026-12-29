@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import { type FormEvent, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import AxiosAPI from "../AxiosAPI";
 import AuthShell from "../components/AuthShell";
 import { saveSession } from "../lib/session";

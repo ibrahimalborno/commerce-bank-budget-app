@@ -1,4 +1,4 @@
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet } from "react-router";
 import { appName } from "../brand";
 import Logo from "../components/Logo";
 import ScrollToTop from "../components/ScrollToTop";

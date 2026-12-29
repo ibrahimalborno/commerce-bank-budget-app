@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import AddCard from "../components/AddCard";
 import AffordGame from "../components/AffordGame";
 import Bills from "../components/Bills";

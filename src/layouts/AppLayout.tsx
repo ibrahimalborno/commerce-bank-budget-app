@@ -11,7 +11,7 @@ import {
   LuTarget,
   LuX,
 } from "react-icons/lu";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { appName } from "../brand";
 import AddPurchase from "../components/AddPurchase";
 import Logo from "../components/Logo";

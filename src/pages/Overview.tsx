@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import AddCard from "../components/AddCard";
 import AffordCheck from "../components/AffordCheck";
 import Bills from "../components/Bills";

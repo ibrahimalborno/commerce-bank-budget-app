@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 
 /** Goes to the linked section, or the top, after client-side navigation. */
 export default function ScrollToTop() {

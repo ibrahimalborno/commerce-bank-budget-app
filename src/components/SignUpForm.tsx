@@ -4,7 +4,7 @@ import {
   type InputHTMLAttributes,
   useState,
 } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import { isAxiosError } from "axios";
 import AxiosAPI from "../AxiosAPI";
 import { states } from "../data/states";
