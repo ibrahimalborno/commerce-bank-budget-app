@@ -108,9 +108,11 @@ export const wholeMonth = (month: string) => ({
 export function makeSample(today: string): BudgetData {
   const month = monthOf(today);
   const bills = [
+    // The insurance is due on the last day, so there is always a bill
+    // left for visitors to tick off.
     { id: "phone", name: "Phone plan", amount: 55, dueDay: 24 },
     { id: "internet", name: "Internet", amount: 60, dueDay: 27 },
-    { id: "insurance", name: "Car insurance", amount: 118, dueDay: 28 },
+    { id: "insurance", name: "Car insurance", amount: 118, dueDay: 31 },
   ].map((bill) => ({
     ...bill,
     category: (bill.id === "insurance" ? "Transport" : "Utilities") as Category,

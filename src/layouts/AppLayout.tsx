@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, Suspense, useState } from "react";
 import {
   LuBell,
   LuChartColumn,
@@ -13,9 +13,10 @@ import {
 } from "react-icons/lu";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { appName } from "../brand";
-import AddPurchase from "../components/AddPurchase";
+import PurchaseForm from "../components/PurchaseForm";
 import Logo from "../components/Logo";
 import Menu from "../components/Menu";
+import PageLoading from "../components/PageLoading";
 import ScrollToTop from "../components/ScrollToTop";
 import ThemePicker from "../components/ThemePicker";
 import { useBudget } from "../lib/budgetContext";
@@ -37,7 +38,7 @@ export default function AppLayout() {
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const user = getUser();
-  const name = prefs.name || user?.full_name || user?.username || "Guest";
+  const name = user?.full_name || prefs.name || "Guest";
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -56,6 +57,9 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-dvh lg:pl-60">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <ScrollToTop />
       {/* Down the side on wide screens, along the bottom on small ones. */}
       <aside className="bg-surface border-line fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-60 lg:border-t-0 lg:border-r lg:p-4">
@@ -217,11 +221,17 @@ export default function AppLayout() {
           </button>
         </div>
       )}
-      <main className="mx-auto max-w-7xl px-4 pt-2 pb-28 sm:px-6 lg:px-8 lg:pb-12">
-        <Outlet />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-7xl px-4 pt-2 pb-28 sm:px-6 lg:px-8 lg:pb-12"
+      >
+        <Suspense fallback={<PageLoading />}>
+          <Outlet />
+        </Suspense>
       </main>
 
-      {adding && <AddPurchase onClose={() => setAdding(false)} />}
+      {adding && <PurchaseForm onClose={() => setAdding(false)} />}
       <div
         role="status"
         className="fixed inset-x-4 bottom-20 z-30 flex justify-center lg:bottom-6 lg:left-64"

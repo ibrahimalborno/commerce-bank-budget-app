@@ -85,6 +85,9 @@
   summary {
     cursor: pointer;
   }
+  main:focus {
+    outline: none;
+  }
   :focus-visible {
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
@@ -135,6 +138,9 @@
   }
   .field-label {
     @apply mb-1.5 block text-sm font-semibold;
+  }
+  .skip-link {
+    @apply bg-ink text-canvas fixed top-3 left-3 z-50 -translate-y-20 rounded-full px-5 py-3 font-semibold focus:translate-y-0;
   }
   .text-link {
     @apply font-semibold underline decoration-2 underline-offset-4 hover:decoration-4;

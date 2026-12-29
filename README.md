@@ -1,5 +1,7 @@
 # Headroom
 
+[![Check](https://github.com/ibrahimalborno/commerce-bank-budget-app/actions/workflows/check.yml/badge.svg)](https://github.com/ibrahimalborno/commerce-bank-budget-app/actions/workflows/check.yml)
+
 A budgeting web app that shows what's safe to spend. It brings purchases,
 cards, bills and savings goals together, and sets upcoming bills aside
 before it tells you what's left.
@@ -18,6 +20,8 @@ before it tells you what's left.
   month.
 - **Accounts:** sign up, log in and see the same budget on any device. If
   two devices change it at once, neither overwrites the other unnoticed.
+- **Your data:** download purchases as a CSV file or everything as JSON,
+  or delete the account and all of it.
 - **Demo:** everything works with sample data, without an account.
 
 | Front page | Trends |
@@ -40,7 +44,7 @@ redesigned and extended, using Claude Code, an AI coding tool.
 | React and TypeScript app with a budget dashboard and charts | New name, design and layout for every screen |
 | Node.js backend with sign up and login | Budgets saved to accounts, and a fix so new accounts can log back in |
 | MySQL database | Bank import, repeating bills, goals and past months |
-| Spring Boot login service and a Gemini AI page | Backend tests and setup for hosting on Vercel |
+| Spring Boot login service and a Gemini AI page | Account settings, login protection, tests and setup for Vercel |
 
 The AI page was removed in the redesign. The Spring Boot service is kept as
 part of the coursework, but the app no longer uses it.
@@ -52,7 +56,7 @@ part of the coursework, but the app no longer uses it.
 | App | React 19, TypeScript, Vite, Tailwind CSS, React Router, Recharts |
 | Backend | Node.js, Express 5, JWT, bcrypt |
 | Database | MySQL 8, or TiDB Cloud when hosted |
-| Tests | Node's test runner, against a real database |
+| Tests | Node's test runner, against a real database, on every pull request |
 
 ```text
 React app (src/) ──► Express API (backends/Node.js backend/) ──► MySQL
@@ -107,12 +111,21 @@ example accounts are public.
 
 ## Security
 
-- Passwords are hashed with bcrypt, and sessions use signed tokens that
-  last a week.
+- Passwords are hashed with bcrypt. Sessions use signed tokens that last a
+  week, and changing the password ends every other session.
+- Repeated wrong passwords are blocked for 15 minutes. The count is kept in
+  the database, so it holds when the backend runs as several copies.
+- Pages are sent with a content security policy that only allows the app's
+  own scripts.
 - Only a card's name, type, network and last four digits are stored. The
   backend drops anything else.
 - The app never connects to a bank or asks for a bank login.
 - This is a portfolio project, so don't use a password you use elsewhere.
+
+## Not built yet
+
+- Resetting a forgotten password. It needs a service that sends email.
+- Checking that a new account's email address is real, for the same reason.
 
 ## Folders
 

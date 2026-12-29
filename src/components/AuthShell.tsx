@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { wholeMonth } from "../data/sample";
+import { useTitle } from "../lib/useTitle";
 import CardFace from "./CardFace";
 
 const { cards } = wholeMonth("2026-01");
@@ -12,6 +13,7 @@ export default function AuthShell({
   title: string;
   children: ReactNode;
 }) {
+  useTitle(title);
   return (
     <div className="wrap grid flex-1 items-stretch gap-6 pt-4 pb-16 lg:grid-cols-2">
       <div className="card sm:p-10">

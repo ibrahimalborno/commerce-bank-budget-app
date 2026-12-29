@@ -1,8 +1,9 @@
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
 import BillForm from "../components/BillForm";
 import Bills from "../components/Bills";
 import CategoryLimits from "../components/CategoryLimits";
+import GoalForm from "../components/GoalForm";
 import Goals from "../components/Goals";
 import MonthPicker from "../components/MonthPicker";
 import PageTop from "../components/PageTop";
@@ -23,36 +24,9 @@ export default function Plan() {
     billsDue,
     update,
   } = useBudget();
-  const [name, setName] = useState("");
   const [addingBill, setAddingBill] = useState(false);
-  const [target, setTarget] = useState("");
+  const [addingGoal, setAddingGoal] = useState(false);
   const spare = budgetLimit - sum(Object.values(limits));
-
-  const addGoal = (e: FormEvent) => {
-    e.preventDefault();
-    update(
-      {
-        goals: [
-          ...goals,
-          {
-            id: crypto.randomUUID(),
-            name: name.trim(),
-            target: Number(target),
-            saved: 0,
-          },
-        ],
-      },
-      `Added ${name.trim()}`,
-    );
-    setName("");
-    setTarget("");
-  };
-
-  const removeGoal = (id: string) =>
-    update(
-      { goals: goals.filter((g) => g.id !== id) },
-      `Removed ${goals.find((g) => g.id === id)?.name}`,
-    );
 
   return (
     <>
@@ -112,54 +86,26 @@ export default function Plan() {
             <Bills editable />
           </section>
           <section className="card">
-            <h2 className="text-xl">Goals</h2>
-            <p className="text-muted mt-1 mb-4">
-              {dollars(saved)} saved so far.
-            </p>
-            <Goals onRemove={removeGoal} />
-            <form
-              onSubmit={addGoal}
-              className="border-line mt-6 grid grid-cols-[1fr_7rem] items-end gap-3 border-t pt-5"
-            >
-              <div>
-                <label htmlFor="goal-name" className="field-label">
-                  New goal
-                </label>
-                <input
-                  id="goal-name"
-                  className="field"
-                  placeholder="Concert trip"
-                  maxLength={30}
-                  pattern=".*\S.*"
-                  title="Give the goal a name"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-              <div>
-                <label htmlFor="goal-target" className="field-label">
-                  Target ($)
-                </label>
-                <input
-                  id="goal-target"
-                  type="number"
-                  min="1"
-                  max="10000000"
-                  className="field"
-                  required
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                />
-              </div>
-              <button type="submit" className="btn btn-brand col-span-2">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl">Goals</h2>
+              <button
+                type="button"
+                className="btn btn-soft px-4 text-sm"
+                onClick={() => setAddingGoal(true)}
+              >
+                <LuPlus size={18} aria-hidden />
                 Add goal
               </button>
-            </form>
+            </div>
+            <p className="text-muted mt-1 mb-4">
+              {goals.length > 0 && `${dollars(saved)} saved so far.`}
+            </p>
+            <Goals editable />
           </section>
         </div>
       </div>
       {addingBill && <BillForm onClose={() => setAddingBill(false)} />}
+      {addingGoal && <GoalForm onClose={() => setAddingGoal(false)} />}
     </>
   );
 }

@@ -2,22 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0c6b45" />
+    <title>%VITE_APP_NAME%</title>
     <meta
       name="description"
       content="See your purchases, cards, bills and savings goals in one place, and know what's safe to spend."
     />
+    <meta name="theme-color" content="#0c6b45" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content="%VITE_APP_NAME%" />
     <meta
       property="og:description"
       content="See your purchases, cards, bills and savings goals in one place, and know what's safe to spend."
     />
-    <title>%VITE_APP_NAME%</title>
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>This app needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTitle } from "../lib/useTitle";
 
 interface PageTopProps {
   title: string;
@@ -7,6 +8,7 @@ interface PageTopProps {
 }
 
 export default function PageTop({ title, children, action }: PageTopProps) {
+  useTitle(title);
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>

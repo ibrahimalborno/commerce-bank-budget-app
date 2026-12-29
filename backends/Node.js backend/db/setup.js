@@ -46,4 +46,13 @@ module.exports = async function createTables() {
         REFERENCES users (id) ON DELETE CASCADE
     ) ${TEXT}
   `);
+  // How often someone has tried to log in lately. See lib/attempts.js.
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS attempts (
+      id char(64) NOT NULL,
+      tries int unsigned NOT NULL,
+      resets_at datetime NOT NULL,
+      PRIMARY KEY (id)
+    )
+  `);
 };

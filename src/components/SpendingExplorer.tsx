@@ -5,6 +5,7 @@ import { useBudget } from "../lib/budgetContext";
 import { dollars, money } from "../lib/format";
 import { sum } from "../lib/summary";
 import DayList from "./DayList";
+import PurchaseForm from "./PurchaseForm";
 
 const sorts = {
   newest: "Newest first",
@@ -16,7 +17,7 @@ type Sort = keyof typeof sorts;
 
 interface SpendingExplorerProps {
   initialQuery?: string;
-  /** Lets purchases be removed. */
+  /** Lets purchases be changed. */
   editable?: boolean;
 }
 
@@ -24,8 +25,8 @@ export default function SpendingExplorer({
   initialQuery = "",
   editable,
 }: SpendingExplorerProps) {
-  const { byCategory, cards, expenses, monthExpenses, spent, update } =
-    useBudget();
+  const { byCategory, cards, monthExpenses, spent } = useBudget();
+  const [editing, setEditing] = useState<Expense | null>(null);
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<Category | "Everything">(
     "Everything",
@@ -36,12 +37,6 @@ export default function SpendingExplorer({
     { name: "Everything", amount: spent },
     ...byCategory.map((c) => ({ name: c.category, amount: c.amount })),
   ];
-
-  const remove = (gone: Expense) =>
-    update(
-      { expenses: expenses.filter((e) => e.id !== gone.id) },
-      `Removed ${gone.seller}`,
-    );
 
   const q = query.trim().toLowerCase();
   const rows = monthExpenses
@@ -125,16 +120,21 @@ export default function SpendingExplorer({
         </p>
         {rows.length === 0 ? (
           <p className="text-muted py-12 text-lg">
-            Nothing matches. Try another search or category.
+            {monthExpenses.length
+              ? "Nothing matches. Try another search or category."
+              : "No purchases this month. Add one, or import a file from your bank."}
           </p>
         ) : (
           <DayList
             expenses={rows}
-            onRemove={editable ? remove : undefined}
+            onEdit={editable ? setEditing : undefined}
             grouped={sort === "newest" || sort === "oldest"}
           />
         )}
       </div>
+      {editing && (
+        <PurchaseForm expense={editing} onClose={() => setEditing(null)} />
+      )}
     </div>
   );
 }

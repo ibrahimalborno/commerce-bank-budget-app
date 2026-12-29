@@ -7,7 +7,9 @@ import MonthsChart from "../components/charts/MonthsChart";
 import CategoryIcon from "../components/CategoryIcon";
 import Goals from "../components/Goals";
 import MonthReplay from "../components/MonthReplay";
+import Questions from "../components/Questions";
 import Wallet from "../components/Wallet";
+import { useTitle } from "../lib/useTitle";
 import type { Category } from "../data/budget";
 
 /** How names look in a bank's file, and where the import puts them. */
@@ -21,6 +23,7 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [addingCard, setAddingCard] = useState(false);
   const navigate = useNavigate();
+  useTitle();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -35,8 +38,8 @@ export default function Home() {
             See where your <span className="text-panel-accent">money goes</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg sm:text-xl">
-            Every purchase, card and bill in one place, and one clear number for
-            what's left.
+            Add your purchases, cards and bills, and see what's safe to spend
+            for the rest of the month.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link
@@ -72,7 +75,7 @@ export default function Home() {
           </div>
           <div>
             <h2 className="text-4xl tracking-tighter sm:text-6xl">
-              All your cards, one wallet
+              See what goes on each card
             </h2>
             <p className="mt-5 max-w-md text-xl">
               Tap a card to see what you put on it. Adding one takes a name and
@@ -91,7 +94,7 @@ export default function Home() {
 
       <section id="plan" className="wrap py-20 lg:py-28">
         <h2 className="mb-10 max-w-3xl text-4xl tracking-tighter sm:text-6xl">
-          Bills paid, goals growing, no surprises
+          Set money aside before you spend it
         </h2>
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="card lg:col-span-5">
@@ -134,6 +137,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <Questions />
 
       <section className="bg-panel text-on-panel mx-2 mb-2 rounded-[2rem] sm:mx-4 sm:mb-4 sm:rounded-[2.5rem]">
         <div className="wrap py-16 text-center lg:py-24">
