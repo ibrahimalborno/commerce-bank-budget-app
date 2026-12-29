@@ -1,20 +1,37 @@
 import { type FormEvent, useState } from "react";
-import { type Category, categories, inDateOrder } from "../data/budget";
+import {
+  type Category,
+  type Expense,
+  categories,
+  inDateOrder,
+} from "../data/budget";
 import { useBudget } from "../lib/budgetContext";
 import Modal from "./Modal";
 
-export default function AddPurchase({ onClose }: { onClose: () => void }) {
+/** Adds a purchase, or changes the one given. */
+export default function PurchaseForm({
+  expense,
+  onClose,
+}: {
+  expense?: Expense;
+  onClose: () => void;
+}) {
   const { cards, expenses, today, update } = useBudget();
-  const [seller, setSeller] = useState("");
-  const [price, setPrice] = useState("");
-  const [category, setCategory] = useState<Category>("Food");
-  const [cardId, setCardId] = useState(cards[0]?.id ?? "");
-  const [date, setDate] = useState(today);
+  const [seller, setSeller] = useState(expense?.seller ?? "");
+  const [price, setPrice] = useState(expense ? String(expense.price) : "");
+  const [category, setCategory] = useState<Category>(
+    expense?.category ?? "Food",
+  );
+  const [cardId, setCardId] = useState(
+    expense ? (expense.cardId ?? "") : (cards[0]?.id ?? ""),
+  );
+  const [date, setDate] = useState(expense?.date ?? today);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const purchase = {
-      id: crypto.randomUUID(),
+    const purchase: Expense = {
+      ...expense,
+      id: expense?.id ?? crypto.randomUUID(),
       seller: seller.trim(),
       price: Number(price),
       category,
@@ -23,15 +40,31 @@ export default function AddPurchase({ onClose }: { onClose: () => void }) {
     };
     update(
       {
-        expenses: inDateOrder([...expenses, purchase]),
+        expenses: inDateOrder(
+          expense
+            ? expenses.map((e) => (e.id === expense.id ? purchase : e))
+            : [...expenses, purchase],
+        ),
       },
-      `Added ${purchase.seller}`,
+      `${expense ? "Changed" : "Added"} ${purchase.seller}`,
+    );
+    onClose();
+  };
+
+  const remove = () => {
+    if (!expense) return;
+    update(
+      { expenses: expenses.filter((e) => e.id !== expense.id) },
+      `Removed ${expense.seller}`,
     );
     onClose();
   };
 
   return (
-    <Modal title="Add a purchase" onClose={onClose}>
+    <Modal
+      title={expense ? "Change purchase" : "Add a purchase"}
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="purchase-seller" className="field-label">
@@ -41,7 +74,7 @@ export default function AddPurchase({ onClose }: { onClose: () => void }) {
             id="purchase-seller"
             className="field"
             placeholder="Corner Market"
-            maxLength={40}
+            maxLength={60}
             pattern=".*\S.*"
             title="Say where you bought it"
             required
@@ -117,9 +150,16 @@ export default function AddPurchase({ onClose }: { onClose: () => void }) {
             </select>
           </div>
         </div>
-        <button type="submit" className="btn btn-brand w-full">
-          Add purchase
-        </button>
+        <div className="flex gap-2">
+          {expense && (
+            <button type="button" className="btn btn-line" onClick={remove}>
+              Remove
+            </button>
+          )}
+          <button type="submit" className="btn btn-brand flex-1">
+            {expense ? "Save purchase" : "Add purchase"}
+          </button>
+        </div>
       </form>
     </Modal>
   );

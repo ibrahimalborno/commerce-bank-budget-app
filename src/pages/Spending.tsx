@@ -1,16 +1,18 @@
 import { useSearchParams } from "react-router";
 import { useState } from "react";
-import { LuUpload } from "react-icons/lu";
+import { LuDownload, LuUpload } from "react-icons/lu";
 import ImportPurchases from "../components/ImportPurchases";
 import MonthPicker from "../components/MonthPicker";
 import PageTop from "../components/PageTop";
 import SpendingExplorer from "../components/SpendingExplorer";
 import { useBudget } from "../lib/budgetContext";
 import { monthName } from "../lib/dates";
+import { downloadPurchases } from "../lib/exportData";
 import { money } from "../lib/format";
 
 export default function Spending() {
-  const { month, monthExpenses, spent } = useBudget();
+  const budget = useBudget();
+  const { month, monthExpenses, spent, today } = budget;
   const [importing, setImporting] = useState(false);
   const [params] = useSearchParams();
   const query = params.get("q") ?? "";
@@ -28,6 +30,14 @@ export default function Spending() {
             >
               <LuUpload size={18} aria-hidden />
               Import
+            </button>
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={() => downloadPurchases(budget, today)}
+            >
+              <LuDownload size={18} aria-hidden />
+              Export
             </button>
           </div>
         }

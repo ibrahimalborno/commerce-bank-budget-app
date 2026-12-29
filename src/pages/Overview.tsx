@@ -16,6 +16,7 @@ import { useBudget } from "../lib/budgetContext";
 import { daysIn, monthName } from "../lib/dates";
 import { dollars } from "../lib/format";
 import { getUser } from "../lib/session";
+import { useTitle } from "../lib/useTitle";
 
 function PanelTop({
   title,
@@ -38,9 +39,10 @@ function PanelTop({
 
 export default function Overview() {
   const budget = useBudget();
+  useTitle("Overview");
   const [addingCard, setAddingCard] = useState(false);
   const user = getUser();
-  const name = budget.prefs.name || user?.full_name || user?.username;
+  const name = user?.full_name || budget.prefs.name;
   const { safe, spent, billsDue, budgetLimit, isCurrent } = budget;
   const month = monthName(budget.month);
   const width = (value: number) =>

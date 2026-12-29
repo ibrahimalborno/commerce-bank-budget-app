@@ -1,8 +1,9 @@
-import { isAxiosError } from "axios";
 import { type FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import AxiosAPI from "../AxiosAPI";
 import AuthShell from "../components/AuthShell";
+import PasswordField from "../components/PasswordField";
+import { messageFrom, statusOf } from "../lib/apiError";
 import { saveSession } from "../lib/session";
 
 export default function LoginPage() {
@@ -27,9 +28,12 @@ export default function LoginPage() {
       navigate("/overview");
     } catch (err) {
       setError(
-        isAxiosError(err) && err.response?.status === 401
+        statusOf(err) === 401
           ? "That email and password don't match. Check them and try again."
-          : "We couldn't log you in just now. Please try again in a moment.",
+          : messageFrom(
+              err,
+              "We couldn't log you in just now. Please try again in a moment.",
+            ),
       );
       setLoading(false);
     }
@@ -57,20 +61,13 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
-        <div>
-          <label htmlFor="password" className="field-label">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className="field"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
         <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
@@ -78,7 +75,7 @@ export default function LoginPage() {
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
           />
-          Remember me
+          Keep me signed in
         </label>
         {error && (
           <p role="alert" className="text-alert font-bold">

@@ -35,26 +35,11 @@ export default function Cards() {
 
   return (
     <>
-      <PageTop
-        title="Cards"
-        action={
-          <div className="flex flex-wrap gap-2">
-            <MonthPicker />
-            <button
-              type="button"
-              className="btn btn-soft"
-              onClick={() => setAdding(true)}
-            >
-              <LuPlus size={20} aria-hidden />
-              Add card
-            </button>
-          </div>
-        }
-      >
+      <PageTop title="Cards" action={<MonthPicker />}>
         Add the cards you pay with to see what goes on each one.
       </PageTop>
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => (
           <li key={c.id}>
             <button
@@ -72,7 +57,7 @@ export default function Cards() {
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="border-edge hover:bg-soft grid aspect-[1.6] w-full place-content-center justify-items-center gap-2 rounded-2xl border-2 border-dashed font-semibold"
+            className="border-edge hover:bg-soft flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed font-semibold sm:aspect-[1.6] sm:flex-col"
           >
             <LuPlus size={28} aria-hidden />
             Add a card

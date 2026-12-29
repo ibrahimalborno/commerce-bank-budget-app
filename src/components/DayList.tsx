@@ -1,4 +1,4 @@
-import { LuTrash2 } from "react-icons/lu";
+import { LuPencil } from "react-icons/lu";
 import type { Expense } from "../data/budget";
 import { useBudget } from "../lib/budgetContext";
 import { longDate, money, shortDate } from "../lib/format";
@@ -8,10 +8,10 @@ interface DayListProps {
   expenses: Expense[];
   /** Group under a heading for each day. The rows must be in date order. */
   grouped?: boolean;
-  onRemove?: (expense: Expense) => void;
+  onEdit?: (expense: Expense) => void;
 }
 
-export default function DayList({ expenses, grouped, onRemove }: DayListProps) {
+export default function DayList({ expenses, grouped, onEdit }: DayListProps) {
   const { cards } = useBudget();
 
   const list = (rows: Expense[]) => (
@@ -29,14 +29,14 @@ export default function DayList({ expenses, grouped, onRemove }: DayListProps) {
               </p>
             </div>
             <p className="font-semibold tabular-nums">{money(e.price)}</p>
-            {onRemove && (
+            {onEdit && (
               <button
                 type="button"
                 className="icon-btn text-muted -mr-2"
-                aria-label={`Remove ${e.seller}, ${money(e.price)}`}
-                onClick={() => onRemove(e)}
+                aria-label={`Change ${e.seller}, ${money(e.price)}`}
+                onClick={() => onEdit(e)}
               >
-                <LuTrash2 size={18} aria-hidden />
+                <LuPencil size={17} aria-hidden />
               </button>
             )}
           </li>

@@ -3,7 +3,6 @@ import { jwtDecode } from "jwt-decode";
 export interface SessionUser {
   email?: string;
   user_id?: string;
-  username?: string;
   full_name?: string;
   exp?: number; // Seconds
 }
@@ -14,6 +13,10 @@ export function saveSession(token: string, remember: boolean) {
   const store = remember ? localStorage : sessionStorage;
   store.setItem("jwtToken", token);
 }
+
+/** Swaps in a newer token, and keeps it for as long as the old one. */
+export const refreshSession = (token: string) =>
+  saveSession(token, localStorage.getItem("jwtToken") !== null);
 
 export const getToken = () =>
   localStorage.getItem("jwtToken") ?? sessionStorage.getItem("jwtToken");

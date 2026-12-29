@@ -1,18 +1,19 @@
 import { Link } from "react-router";
 import { appName } from "../brand";
+import { useTitle } from "../lib/useTitle";
 
-const beliefs = [
+const points = [
   {
-    title: "One clear answer",
-    text: "You shouldn't have to study a spreadsheet to know if you can afford dinner. We set your bills aside first, then show what's safe to spend.",
+    title: "One number first",
+    text: "What's safe to spend is the first thing on the screen. The charts are there when you want to know why.",
   },
   {
-    title: "You stay in control",
-    text: "Your budget follows your plan, not ours. Choose your own limits, bills and goals, and change them whenever life does.",
+    title: "You set the plan",
+    text: "The budget, limits and goals are yours to choose. The app doesn't score you or tell you off for buying coffee.",
   },
   {
-    title: "Less work every month",
-    text: "Import purchases from your bank's file, set a bill once and see it every month. Budgeting only helps if you can keep it up.",
+    title: "Little to keep up",
+    text: "Import a month of purchases in one go, and enter each bill once. After that, keeping up means ticking bills off.",
   },
 ];
 
@@ -28,17 +29,18 @@ const milestones = [
 ];
 
 export default function About() {
+  useTitle("About");
   return (
     <>
       <section className="bg-panel text-on-panel mx-2 rounded-[2rem] sm:mx-4 sm:rounded-[2.5rem]">
         <div className="wrap py-16 lg:py-28">
           <h1 className="max-w-4xl text-5xl leading-[1.02] tracking-tighter sm:text-7xl lg:text-[5.25rem]">
-            Money should feel{" "}
-            <span className="text-panel-accent">clear, not stressful</span>
+            Know what you can spend{" "}
+            <span className="text-panel-accent">before you spend it</span>
           </h1>
           <p className="mt-7 max-w-2xl text-lg sm:text-xl">
-            {appName} brings your purchases, cards, bills and goals together, so
-            you always know where you stand and what you can do next.
+            {appName} takes your monthly budget, subtracts what you have spent
+            and the bills still to come, and shows you what is left.
           </p>
         </div>
       </section>
@@ -46,16 +48,15 @@ export default function About() {
       <section className="wrap grid gap-x-12 gap-y-6 py-16 lg:grid-cols-12 lg:py-28">
         <h2 className="text-3xl lg:col-span-4">Our mission</h2>
         <p className="text-3xl leading-tight font-semibold tracking-tight sm:text-5xl lg:col-span-8">
-          Give everyone the confidence to spend, save and plan without
-          second-guessing.
+          Give a straight answer to one question: can I afford this?
         </p>
       </section>
 
       <section className="bg-surface">
         <div className="wrap grid gap-x-12 gap-y-8 py-16 lg:grid-cols-12 lg:py-24">
-          <h2 className="text-3xl lg:col-span-4">What we believe</h2>
+          <h2 className="text-3xl lg:col-span-4">How it works</h2>
           <dl className="divide-line divide-y lg:col-span-8">
-            {beliefs.map((b) => (
+            {points.map((b) => (
               <div
                 key={b.title}
                 className="grid gap-2 py-7 first:pt-0 last:pb-0 sm:grid-cols-2 sm:gap-8"

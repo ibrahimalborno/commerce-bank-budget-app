@@ -1,8 +1,8 @@
-import { isAxiosError } from "axios";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AxiosAPI from "../AxiosAPI";
 import { type BudgetData, emptyBudget } from "../data/budget";
 import { makeSample } from "../data/sample";
+import { statusOf } from "./apiError";
 import { todayIso } from "./dates";
 import { load, save } from "./storage";
 
@@ -11,8 +11,6 @@ export type StoreMode = "demo" | "browser" | "account";
 export type SaveState = "saved" | "saving" | "failed";
 
 const PAUSE = 500; // milliseconds without changes before saving
-const statusOf = (err: unknown) =>
-  isAxiosError(err) ? err.response?.status : undefined;
 
 export function useBudgetStore(
   mode: StoreMode,
