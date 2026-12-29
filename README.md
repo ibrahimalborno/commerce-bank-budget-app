@@ -76,10 +76,8 @@ React frontend (src/) ──► Node.js backend (backends/Node.js backend/) ─�
 
 You need Node.js 22 or later and MySQL 8.
 
-1. **Database:** create a database, then load
-   `backends/MintConditionExampleDB.sql` into it. This replaces any tables
-   with the same names, so use a new database. The backend adds the
-   `user_budgets` table itself the first time it starts.
+1. **Database:** create an empty database. The backend adds its tables
+   the first time it starts.
 2. **Backend:** in `backends/Node.js backend/`, copy `.env.example` to
    `.env` and fill it in. Then run `npm install` and `npm start`.
 3. **App:** in the main folder, run `npm install` and `npm run dev`, then
@@ -90,6 +88,37 @@ The app talks to the Node backend. The Spring Boot login service in
 
 To test the backend, run `npm test` in its folder. The tests use the
 database in `.env` and remove the accounts they create.
+
+## Put it online
+
+The app and its backend run on Vercel as one project, set up in
+`vercel.json` and `api/index.js`. The database is hosted separately. These
+steps use TiDB Cloud Starter, which works like MySQL.
+
+1. **Database:** create a Starter instance at https://tidbcloud.com, then
+   open its connection details and create a password.
+2. **App:** import this repository at https://vercel.com/new. Keep the root
+   folder and the suggested settings.
+3. **Settings:** before deploying, add these environment variables:
+
+   | Name | Value |
+   | ---- | ----- |
+   | `DB_HOST`, `DB_USER`, `DB_PASSWORD` | From the connection details |
+   | `DB_PORT` | `4000` |
+   | `DB_NAME` | `test`, or a database you created |
+   | `DB_SSL` | `true` |
+   | `JWT_SECRET` | A new random value, made with the command below |
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+4. **Deploy.** The tables are added on the first request. After that, every
+   change to `Main` updates the live app.
+
+Never reuse a password or secret that was once in this repository, and
+don't load `MintConditionExampleDB.sql` into a live database, because its
+example accounts are public.
 
 ## Security Considerations
 
