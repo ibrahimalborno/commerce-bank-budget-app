@@ -32,7 +32,7 @@ April and May 2025. Commerce Bank oversaw the project. The team's original
 repository is https://github.com/Dnewsum/UMKC_Budget_App.
 
 I'm Ibrahim Alborno, one of the four (BS Computer Science, December 2025;
-MS Computer Science in progress). In December 2026 I had this copy
+MS Computer Science, December 2026). In December 2026 I had this copy
 redesigned and extended, using Claude Code, an AI coding tool.
 
 | Original team project, 2025 | Added in 2026 |
