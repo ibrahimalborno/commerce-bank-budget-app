@@ -40,10 +40,13 @@ before(async () => {
 });
 
 after(async () => {
-  await db.query("DELETE FROM attempts");
-  await db.query("DELETE FROM users WHERE email IN (?)", [emails]);
-  server.close();
-  await db.end();
+  try {
+    await db.query("DELETE FROM attempts");
+    await db.query("DELETE FROM users WHERE email IN (?)", [emails]);
+  } finally {
+    server?.close();
+    await db.end();
+  }
 });
 
 test("someone who signs up can log back in", async () => {
