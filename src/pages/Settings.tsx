@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import PageTop from "../components/PageTop";
 import ThemePicker from "../components/ThemePicker";
 import { emptyBudget } from "../data/budget";

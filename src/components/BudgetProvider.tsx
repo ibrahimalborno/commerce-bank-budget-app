@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import type { BudgetData } from "../data/budget";
 import { BudgetContext, type Preferences } from "../lib/budgetContext";
 import { monthOf, todayIso } from "../lib/dates";

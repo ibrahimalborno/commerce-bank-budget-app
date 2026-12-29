@@ -1,76 +1,62 @@
 # Headroom
 
-> Built as **Mint Condition**, then renamed and redesigned in December 2026.
-> The coursework history below describes the original project.
+A budgeting web app that shows what's safe to spend. It brings purchases,
+cards, bills and savings goals together, and sets upcoming bills aside
+before it tells you what's left.
 
-Budgeting web app built as a group project for a data science class at UMKC. Commerce Bank oversaw the project. Team project name: Mint Condition.
+![The overview, with the amount that is safe to spend, cards, a spending chart and recent purchases](docs/overview.png)
 
-> **Author:** Ibrahim Alborno, Computer Science student, University of
-> Missouri–Kansas City (BS Computer Science, Dec 2025; MS Computer Science
-> in progress). I was part of the group that built this project.
->
-> **Purpose:** Coursework group project. This repository is a copy of the
-> team's project, kept as a record of the work. The original team
-> repository is https://github.com/Dnewsum/UMKC_Budget_App
+## What it does
 
----
+- **Safe to spend:** your monthly budget, minus what you've spent and the
+  bills still to come.
+- **Charts:** spending by category or card, six months side by side, and a
+  calendar of daily spending.
+- **Bank import:** reads a CSV file from your bank, sorts purchases into
+  categories and skips ones already added.
+- **Plans:** category limits, savings goals and bills that repeat each
+  month.
+- **Accounts:** sign up, log in and see the same budget on any device. If
+  two devices change it at once, neither overwrites the other unnoticed.
+- **Demo:** everything works with sample data, without an account.
 
-## Status
+| Front page | Trends |
+| ---------- | ------ |
+| ![The front page, playing through a sample month](docs/home.png) | ![Spending over the month and the last six months](docs/trends.png) |
 
-Completed coursework project (Spring 2025). Built April to May 2025.
-The team finished the Node.js build as the working version; a Spring
-Boot backend was also built and connected for part of the
-functionality, including Gemini AI features. The AI page was removed in
-December 2026 and is still in the Git history.
+## Background
 
----
+Headroom began as **Mint Condition**, a group project by four students in a
+data science class at the University of Missouri–Kansas City, built in
+April and May 2025. Commerce Bank oversaw the project. The team's original
+repository is https://github.com/Dnewsum/UMKC_Budget_App.
 
-## Overview
+I'm Ibrahim Alborno, one of the four (BS Computer Science, December 2025;
+MS Computer Science in progress). In December 2026 I had this copy
+redesigned and extended, using Claude Code, an AI coding tool.
 
-The app helps users track a budget: accounts are created with JWT based
-sign up and login, spending is shown against the budget with dashboard
-charts, and people can plan bills and goals, track their cards, and
-import purchases from a bank's CSV file.
+| Original team project, 2025 | Added in 2026 |
+| --------------------------- | ------------- |
+| React and TypeScript app with a budget dashboard and charts | New name, design and layout for every screen |
+| Node.js backend with sign up and login | Budgets saved to accounts, and a fix so new accounts can log back in |
+| MySQL database | Bank import, repeating bills, goals and past months |
+| Spring Boot login service and a Gemini AI page | Backend tests and setup for hosting on Vercel |
 
-The frontend is a React and TypeScript single page app built with
-Vite. Two backends were built during the project: a Node.js backend
-with routes and a database layer, and a Java Spring Boot backend with
-controllers, models, and repositories, plus a MySQL schema file for
-example data.
+The AI page was removed in the redesign. The Spring Boot service is kept as
+part of the coursework, but the app no longer uses it.
 
-## Objectives
+## Built with
 
-1. Build a working budgeting app as a team, from UI to database.
-2. Add user accounts with sign up, login, and JWT authentication.
-3. Show budget usage clearly with charts and a budget gauge.
-4. Connect an AI assistant (Google Gemini) to budget data.
-5. Try the same backend in two stacks, Node.js and Spring Boot, and
-   compare how far each got.
-
-## Tools & Technologies
-
-| Category | Tools / Technologies |
-| -------- | -------------------- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router |
-| Charts | Recharts |
-| Node backend | Node.js, Express style routes, Axios API client |
-| Java backend | Java, Spring Boot, Maven |
-| Data | MySQL schema (MintConditionExampleDB.sql) |
-| Auth | JWT authentication |
-
-## Architecture
+| Part | Tools |
+| ---- | ----- |
+| App | React 19, TypeScript, Vite, Tailwind CSS, React Router, Recharts |
+| Backend | Node.js, Express 5, JWT, bcrypt |
+| Database | MySQL 8, or TiDB Cloud when hosted |
+| Tests | Node's test runner, against a real database |
 
 ```text
-React frontend (src/) ──► Node.js backend (backends/Node.js backend/) ──► Database
+React app (src/) ──► Express API (backends/Node.js backend/) ──► MySQL
 ```
-
-- `src/` holds the React app: pages, components, and the Axios API
-  layer.
-- `backends/Node.js backend/` holds the Node backend, with db and
-  routes folders.
-- `backends/Java Backend/` holds the Spring Boot backend.
-- `backends/MintConditionExampleDB.sql` is the example database
-  schema.
 
 ## Run it locally
 
@@ -83,8 +69,7 @@ You need Node.js 22 or later and MySQL 8.
 3. **App:** in the main folder, run `npm install` and `npm run dev`, then
    open http://localhost:5173.
 
-The app talks to the Node backend. The Spring Boot login service in
-`gs-spring-boot-main` is no longer used.
+To see only the demo, skip the first two steps.
 
 To test the backend, run `npm test` in its folder. The tests use the
 database in `.env` and remove the accounts they create.
@@ -120,56 +105,35 @@ Never reuse a password or secret that was once in this repository, and
 don't load `MintConditionExampleDB.sql` into a live database, because its
 example accounts are public.
 
-## Security Considerations
+## Security
 
-- **JWT authentication:** sign up and login issue tokens used for
-  authenticated requests. Passwords are hashed with bcrypt.
-- **Cards:** only a card's name and last four digits are stored. The
+- Passwords are hashed with bcrypt, and sessions use signed tokens that
+  last a week.
+- Only a card's name, type, network and last four digits are stored. The
   backend drops anything else.
-- **Passwords and keys stay out of the frontend:** API calls go
-  through the backend rather than calling services directly from the
-  browser.
-- **Coursework scope:** the app was built for a class demo, not for
-  real banking data, and should not be used with real account
-  credentials.
+- The app never connects to a bank or asks for a bank login.
+- This is a portfolio project, so don't use a password you use elsewhere.
 
-## Challenges & Lessons Learned
-
-The main lesson was coordination: the frontend, two backends, and the
-database all had to agree on the same API shape while four people were
-building at once. The Spring Boot backend worked but only part of the
-functionality was moved over before the deadline, so the Node.js build
-stayed the main one. The Gemini connection took longer than expected
-because it needed its own service on the Java side.
-
-## Future Improvements
-
-- Finish moving the remaining features to one backend instead of two.
-
-## Repository Structure
+## Folders
 
 ```text
-commerce-bank-budget-app/
-├── src/          (React frontend: pages, components, API layer)
-├── backends/
-│   ├── Node.js backend/   (Node backend: db, routes)
-│   ├── Java Backend/      (Spring Boot backend)
-│   └── MintConditionExampleDB.sql
-├── public/       (static assets and images)
-└── README.md
+src/                         React app
+api/                         Entry point for Vercel
+backends/Node.js backend/    API, database setup and tests
+backends/Java Backend/       Original Spring Boot login service, unused
+backends/*.sql               Original coursework database with made-up data
+docs/                        Screenshots
 ```
 
-## Related Project
+## My other projects
 
-My other projects are on my main GitHub account:
-https://github.com/ibrahimalborno
+These are on [my GitHub profile](https://github.com/ibrahimalborno):
 
 - **Enterprise Hybrid Cloud Security Engineering Lab:** hybrid AWS and
-  Azure security lab built with Terraform, Ansible, and security
-  monitoring.
-- **Cyber Defense & SOC Detection Engineering Platform:** SIEM
-  monitoring, IDS detection, and incident response lab.
-- **Secure Multi-Site Enterprise Network:** multi-site network design
-  with VLANs, OSPF, BGP, and IPsec VPNs.
-- **LLM Cloud Deployment with Terraform:** LLM web app deployed to
-  Google Cloud Run with Terraform.
+  Azure security lab built with Terraform, Ansible and security monitoring.
+- **Cyber Defense & SOC Detection Engineering Platform:** SIEM monitoring,
+  IDS detection and incident response lab.
+- **Secure Multi-Site Enterprise Network:** multi-site network design with
+  VLANs, OSPF, BGP and IPsec VPNs.
+- **LLM Cloud Deployment with Terraform:** LLM web app deployed to Google
+  Cloud Run with Terraform.
